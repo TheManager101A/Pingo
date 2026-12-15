@@ -1,0 +1,164 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getStaff } from "@/lib/auth";
+import { createServerSupabase } from "@/lib/supabase/server";
+
+export type FormState = { error?: string; ok?: string };
+
+export async function signIn(_p: FormState, fd: FormData): Promise<FormState> {
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  if (!email || !password) return { error: "اكتب الإيميل وكلمة السر" };
+  const db = await createServerSupabase();
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) return { error: "الإيميل أو كلمة السر غير صحيحة" };
+  const staff = await getStaff();
+  if (!staff) {
+    await db.auth.signOut();
+    return { error: "هذا الحساب ما إله صلاحية دخول للإدارة" };
+  }
+  redirect(staff.mustChangePassword ? "/admin/change-password" : staff.role === "cashier" ? "/admin/pos" : "/admin");
+}
+
+export async function signOut() {
+  const db = await createServerSupabase();
+  await db.auth.signOut();
+  redirect("/admin/login");
+}
+
+export async function changePassword(_p: FormState, fd: FormData): Promise<FormState> {
+  const password = String(fd.get("password") ?? "");
+  const confirm = String(fd.get("confirm") ?? "");
+  if (password.length < 10) return { error: "كلمة السر لازم 10 أحرف أو أكثر" };
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return { error: "لازم تحتوي أحرف وأرقام" };
+  if (password === "123456789") return { error: "اختر كلمة سر غير الافتراضية" };
+  if (password !== confirm) return { error: "كلمتا السر غير متطابقتين" };
+  const staff = await getStaff();
+  if (!staff) redirect("/admin/login");
+  const db = await createServerSupabase();
+  const { error } = await db.auth.updateUser({ password });
+  if (error) return { error: "ما قدرت أغيّر كلمة السر: " + error.message };
+  await db.rpc("mark_password_changed");
+  redirect(staff.role === "cashier" ? "/admin/pos" : "/admin");
+}
+
+export async function setOrderStatus(fd: FormData) {
+  const staff = await getStaff();
+  if (!staff || !["owner", "accountant"].includes(staff.role)) redirect("/admin");
+  const id = String(fd.get("id"));
+  const status = String(fd.get("status"));
+  const db = await createServerSupabase();
+  await db.rpc("set_order_status", { p_order: id, p_status: status });
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
+}
+
+export async function setProductStatus(fd: FormData) {
+  const staff = await getStaff();
+  if (staff?.role !== "owner") redirect("/admin");
+  const db = await createServerSupabase();
+  await db.from("products").update({ status: String(fd.get("status")), updated_at: new Date().toISOString() }).eq("id", String(fd.get("id")));
+  revalidatePath("/admin/products");
+}
+
+export async function updateVariant(fd: FormData) {
+  const staff = await getStaff();
+  if (staff?.role !== "owner") redirect("/admin");
+  const price = Number(fd.get("price"));
+  const sale = String(fd.get("sale_price") ?? "").trim();
+  const stock = Number(fd.get("stock"));
+  const barcode = String(fd.get("barcode") ?? "").trim();
+  if (!(price >= 0) || !Number.isInteger(stock) || stock < 0) return;
+  const db = await createServerSupabase();
+  await db
+    .from("product_variants")
+    .update({ price, sale_price: sale === "" ? null : Number(sale), stock, barcode: barcode || null })
+    .eq("id", String(fd.get("id")));
+  revalidatePath(`/admin/products/${String(fd.get("product_id"))}`);
+}
+
+export async function createProduct(_p: FormState, fd: FormData): Promise<FormState> {
+  const staff = await getStaff();
+  if (staff?.role !== "owner") redirect("/admin");
+  const name = String(fd.get("name_ar") ?? "").trim();
+  const slug = String(fd.get("slug") ?? "").trim().toLowerCase();
+  const category = String(fd.get("category_id") ?? "");
+  const price = Number(fd.get("price"));
+  const saleRaw = String(fd.get("sale_price") ?? "").trim();
+  const sizes = String(fd.get("sizes") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const stock = Number(fd.get("stock") ?? 0);
+  const images = String(fd.get("images") ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+  if (!name) return { error: "اكتب اسم المنتج" };
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { error: "الرابط (slug) بالإنجليزي وأرقام وشرطات فقط" };
+  if (!(price > 0)) return { error: "اكتب السعر" };
+  if (!sizes.length) return { error: "اكتب مقاس واحد على الأقل" };
+  if (images.some((u) => !/^https:\/\//.test(u))) return { error: "روابط الصور لازم تبدأ بـ https://" };
+
+  const db = await createServerSupabase();
+  const { data: product, error } = await db
+    .from("products")
+    .insert({ name_ar: name, slug, category_id: category || null, description_ar: String(fd.get("description") ?? "") || null, status: "draft", is_new: fd.get("is_new") === "on" })
+    .select("id")
+    .single();
+  if (error || !product) return { error: error?.code === "23505" ? "هذا الرابط مستخدم لمنتج آخر" : "ما قدرت أحفظ المنتج" };
+
+  await db.from("product_variants").insert(
+    sizes.map((size) => ({ product_id: product.id, size, price, sale_price: saleRaw ? Number(saleRaw) : null, stock: Number.isInteger(stock) && stock >= 0 ? stock : 0 })),
+  );
+  if (images.length) await db.from("product_images").insert(images.map((url, sort) => ({ product_id: product.id, url, sort })));
+  revalidatePath("/admin/products");
+  redirect(`/admin/products/${product.id}`);
+}
+
+export type PosItem = { variantId: string; name: string; size: string | null; color: string | null; price: number; stock: number; barcode: string | null };
+
+type PosRow = {
+  id: string; size: string | null; color: string | null; price: number; sale_price: number | null; stock: number; barcode: string | null;
+  products: { name_ar: string } | null;
+};
+
+const toPos = (v: PosRow): PosItem => ({
+  variantId: v.id, name: v.products?.name_ar ?? "", size: v.size, color: v.color,
+  price: Number(v.sale_price ?? v.price), stock: v.stock, barcode: v.barcode,
+});
+
+/** Barcode scan (exact match) or name search for the POS. */
+export async function posLookup(query: string): Promise<{ exact: boolean; items: PosItem[] }> {
+  const staff = await getStaff();
+  if (!staff || !["owner", "cashier"].includes(staff.role)) return { exact: false, items: [] };
+  const q = query.trim().slice(0, 80);
+  if (!q) return { exact: false, items: [] };
+  const db = await createServerSupabase();
+  const cols = "id, size, color, price, sale_price, stock, barcode, products!inner(name_ar)";
+  const byCode = await db.from("product_variants").select(cols).eq("barcode", q).eq("active", true).limit(1);
+  if (byCode.data?.length) return { exact: true, items: (byCode.data as unknown as PosRow[]).map(toPos) };
+  const byName = await db
+    .from("product_variants")
+    .select(cols)
+    .eq("active", true)
+    .ilike("products.name_ar", `%${q.replace(/[%_]/g, "")}%`)
+    .limit(30);
+  return { exact: false, items: ((byName.data ?? []) as unknown as PosRow[]).map(toPos) };
+}
+
+export type SaleResult = { error?: string; number?: number; total?: number };
+
+export async function posSale(items: { variantId: string; qty: number }[], payment: "cash" | "card", discount: number): Promise<SaleResult> {
+  const staff = await getStaff();
+  if (!staff || !["owner", "cashier"].includes(staff.role)) return { error: "غير مصرّح" };
+  const db = await createServerSupabase();
+  const { data, error } = await db.rpc("pos_sale", {
+    p_items: items.map((i) => ({ variant_id: i.variantId, qty: i.qty })),
+    p_payment: payment,
+    p_discount: Math.max(0, Number(discount) || 0),
+  });
+  if (error || !data?.[0]) {
+    const m = error?.message ?? "";
+    if (m.startsWith("out_of_stock")) return { error: `المخزون ما بكفي: ${m.split(":")[1] ?? ""}` };
+    if (m.includes("invalid_discount")) return { error: "الخصم أكبر من المجموع" };
+    return { error: "ما قدرت أتمم البيع، جرّب مرة ثانية" };
+  }
+  return { number: Number(data[0].order_number), total: Number(data[0].order_total) };
+}

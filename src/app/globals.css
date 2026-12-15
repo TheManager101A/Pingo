@@ -118,3 +118,9 @@ button {
   outline: 3px solid var(--color-orange);
   outline-offset: 2px;
 }
+
+@media print {
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; inset: 0 auto auto 0; width: 80mm; }
+}
