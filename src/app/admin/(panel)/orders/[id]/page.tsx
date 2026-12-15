@@ -50,7 +50,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <p dir="ltr" className="text-start">{o.customer_phone}</p>
             <p>{o.city} · {o.address}</p>
             {o.note && <p className="mt-2 rounded-xl bg-mist p-3">{o.note}</p>}
-            <p className="mt-2 text-muted">الدفع: عند الاستلام</p>
+            <p className="mt-2 text-muted">الدفع: {({ cod: "عند الاستلام", cash: "نقداً", card: "بطاقة", transfer: "تحويل" } as Record<string, string>)[o.payment_method] ?? o.payment_method}</p>
+            <Link href={`/admin/invoices/${o.id}`} className="mt-3 inline-block font-bold text-brand underline">فتح الفاتورة للطباعة</Link>
           </Card>
           <Card title="تغيير الحالة">
             <form action={setOrderStatus} className="flex gap-3">

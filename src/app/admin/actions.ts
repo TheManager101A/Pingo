@@ -158,6 +158,7 @@ export async function posSale(items: { variantId: string; qty: number }[], payme
     const m = error?.message ?? "";
     if (m.startsWith("out_of_stock")) return { error: `المخزون ما بكفي: ${m.split(":")[1] ?? ""}` };
     if (m.includes("invalid_discount")) return { error: "الخصم أكبر من المجموع" };
+    if (m.includes("no_open_session")) return { error: "افتح الصندوق أولاً" };
     return { error: "ما قدرت أتمم البيع، جرّب مرة ثانية" };
   }
   return { number: Number(data[0].order_number), total: Number(data[0].order_total) };

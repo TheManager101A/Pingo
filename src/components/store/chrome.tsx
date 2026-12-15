@@ -49,9 +49,9 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center">
-          <button aria-label="بحث" className={iconBtn}>
+          <Link href="/search" aria-label="بحث" className={iconBtn}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-          </button>
+          </Link>
           <Link href="/account" aria-label="حسابي" className={iconBtn}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>
           </Link>
@@ -114,10 +114,12 @@ export function Footer() {
   );
 }
 
-export function WhatsAppFab() {
+export function WhatsAppFab({ number }: { number?: string }) {
   return (
     <a
-      href="#"
+      href={`https://wa.me/${number}`}
+      target="_blank"
+      rel="noopener noreferrer"
       aria-label="تواصل عبر واتساب"
       className="fixed bottom-6 start-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg transition hover:scale-105"
     >

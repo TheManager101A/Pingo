@@ -1,4 +1,11 @@
+import { Suspense } from "react";
+import { getStoreSettings } from "@/lib/settings";
 import { Footer, Header, TopBar, WhatsAppFab } from "./chrome";
+
+async function Whats() {
+  const { whatsapp } = await getStoreSettings();
+  return whatsapp ? <WhatsAppFab number={whatsapp} /> : null;
+}
 
 export function StoreShell({ children }: { children: React.ReactNode }) {
   return (
@@ -7,7 +14,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
       <Header />
       <main>{children}</main>
       <Footer />
-      <WhatsAppFab />
+      <Suspense fallback={null}><Whats /></Suspense>
     </>
   );
 }

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrice, type StoreProduct } from "@/lib/catalog";
 import { Hanger, SectionTitle } from "./brand";
+import { WishlistButton } from "./wishlist-button";
 
 function Placeholder({ ratio }: { ratio: string }) {
   return (
@@ -45,9 +46,7 @@ export function ProductCard({
         ) : null}
         {rich && (
           <div className="absolute start-2.5 top-2.5 flex flex-col gap-2">
-            <button aria-label="إضافة إلى قائمة الأمنيات" className={roundBtn}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" /></svg>
-            </button>
+            {product && <WishlistButton productId={product.id} className={roundBtn} />}
             <button aria-label="نظرة سريعة" className={roundBtn}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
             </button>

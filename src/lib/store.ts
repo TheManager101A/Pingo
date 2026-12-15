@@ -159,3 +159,28 @@ export async function getAllProducts(): Promise<StoreProduct[]> {
     .order("created_at", { ascending: false });
   return ((data ?? []) as unknown as ListRow[]).map(toCard);
 }
+
+export async function searchProducts(term: string): Promise<StoreProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return [];
+  const safe = term.replace(/[%_,()]/g, " ").trim();
+  if (!safe) return [];
+  const { data } = await db
+    .from("products")
+    .select(LIST_SELECT)
+    .eq("status", "published")
+    .or(`name_ar.ilike.%${safe}%,name_en.ilike.%${safe}%`)
+    .limit(40);
+  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+}
+
+export async function getProductsByIds(ids: string[]): Promise<StoreProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db || !ids.length) return [];
+  const { data } = await db.from("products").select(LIST_SELECT).eq("status", "published").in("id", ids.slice(0, 100));
+  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+}

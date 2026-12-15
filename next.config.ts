@@ -5,8 +5,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "cdn.treesal.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.treesal.com" },
+      { protocol: "https", hostname: "rpsyarojyavqftletjhr.supabase.co", pathname: "/storage/v1/object/public/**" },
+    ],
   },
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   turbopack: {
     rules: {
       "*.css": {

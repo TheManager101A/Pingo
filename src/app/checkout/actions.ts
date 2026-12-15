@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createPublicClient } from "@/lib/supabase/public";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 export type CheckoutState = { error?: string; values?: Record<string, string> };
 
@@ -32,7 +32,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     return { error: MESSAGES.invalid_items, values };
   }
 
-  const db = createPublicClient();
+  const db = await createServerSupabase();
   if (!db) return { error: "الخدمة غير متاحة حالياً، جرّب بعد قليل", values };
 
   const { data, error } = await db.rpc("place_order", {

@@ -8,15 +8,26 @@ const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin", label: "لوحة التحكم", roles: ["owner", "accountant"] },
   { href: "/admin/orders", label: "الطلبات", roles: ["owner", "accountant"] },
   { href: "/admin/products", label: "المنتجات والمخزون", roles: ["owner", "accountant"] },
+  { href: "/admin/invoices", label: "الفواتير", roles: ["owner", "accountant"] },
   { href: "/admin/pos", label: "نقطة البيع", roles: ["owner", "cashier"] },
-  { href: "/admin/staff", label: "الموظفون", roles: ["owner"] },
+  { href: "/admin/cash", label: "الصندوق", roles: ["owner", "cashier"] },
+  { href: "/admin/purchases", label: "المشتريات", roles: ["owner", "accountant"] },
+  { href: "/admin/suppliers", label: "الموردون", roles: ["owner", "accountant"] },
+  { href: "/admin/stock-count", label: "الجرد", roles: ["owner", "accountant"] },
+  { href: "/admin/employees", label: "الموظفون والدوام", roles: ["owner", "accountant"] },
+  { href: "/admin/shifts", label: "الشيفتات", roles: ["owner", "accountant"] },
+  { href: "/admin/reports", label: "التقارير", roles: ["owner", "accountant"] },
+  { href: "/admin/categories", label: "الأقسام", roles: ["owner"] },
+  { href: "/admin/banners", label: "البانرات", roles: ["owner"] },
+  { href: "/admin/settings", label: "الإعدادات", roles: ["owner"] },
+  { href: "/admin/staff", label: "حسابات الدخول", roles: ["owner"] },
 ];
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   return (
     <div className="flex min-h-screen flex-col bg-mist md:flex-row">
-      <aside className="flex flex-col gap-6 bg-navy p-5 text-white md:w-64 md:min-h-screen">
+      <aside className="print:hidden flex flex-col gap-6 bg-navy p-5 text-white md:w-64 md:min-h-screen">
         <Logo rounded />
         <nav className="flex flex-row flex-wrap gap-1 md:flex-col" aria-label="قائمة الإدارة">
           {NAV.filter((n) => n.roles.includes(staff.role)).map((n) => (

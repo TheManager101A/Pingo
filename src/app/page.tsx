@@ -1,6 +1,7 @@
 import { ProductRow } from "@/components/store/product";
 import { CategoryTiles, Hero, Marquee, PromoBanners, ValueStrip } from "@/components/store/sections";
 import { StoreShell } from "@/components/store/shell";
+import { getBanners } from "@/lib/settings";
 import { getCategory, getCategoryProducts, getLatestProducts } from "@/lib/store";
 
 async function CottonRow() {
@@ -11,14 +12,14 @@ async function CottonRow() {
 }
 
 export default async function Home() {
-  const latest = await getLatestProducts(4);
+  const [latest, banners] = await Promise.all([getLatestProducts(4), getBanners()]);
   return (
     <StoreShell>
-      <Hero />
+      <Hero banner={banners.find((b) => b.placement === "hero")} />
       <Marquee />
       <CategoryTiles />
       <ProductRow title="أحدث المنتجات" href="/shop" products={latest} rich />
-      <PromoBanners />
+      <PromoBanners banners={banners.filter((b) => b.placement === "promo")} />
       <CottonRow />
       <ValueStrip />
     </StoreShell>

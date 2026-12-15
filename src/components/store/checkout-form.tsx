@@ -11,7 +11,7 @@ const money = (v: number) => `₪ ${new Intl.NumberFormat("en-US", { maximumFrac
 const field =
   "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none transition focus:border-brand";
 
-export function CheckoutForm() {
+export function CheckoutForm({ deliveryFee = 0 }: { deliveryFee?: number }) {
   const { items, subtotal } = useCart();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
 
@@ -67,7 +67,8 @@ export function CheckoutForm() {
         </ul>
         <dl className="mt-4 flex flex-col gap-2">
           <div className="flex justify-between"><dt>المجموع</dt><dd className="font-bold">{money(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>التوصيل</dt><dd className="text-muted">يُحدد عند التأكيد</dd></div>
+          <div className="flex justify-between"><dt>التوصيل</dt><dd className={deliveryFee > 0 ? "" : "text-muted"}>{deliveryFee > 0 ? money(deliveryFee) : "يُحدد عند التأكيد"}</dd></div>
+          {deliveryFee > 0 && <div className="flex justify-between text-lg"><dt>الإجمالي</dt><dd className="font-extrabold">{money(subtotal + deliveryFee)}</dd></div>}
           <div className="flex justify-between"><dt>الدفع</dt><dd className="font-bold">عند الاستلام</dd></div>
         </dl>
         {state.error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 font-bold text-red-700">{state.error}</p>}

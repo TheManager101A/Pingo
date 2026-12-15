@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
+import type { Banner } from "@/lib/settings";
 import { CATEGORY_TILES } from "@/lib/catalog";
 import { Hanger, SectionTitle } from "./brand";
 
-export function Hero() {
+export function Hero({ banner }: { banner?: Banner }) {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
       <div className="relative flex flex-wrap items-center gap-8 overflow-hidden rounded-[28px] bg-brand p-5 pb-12 md:gap-12 md:rounded-[36px] md:p-14">
@@ -31,14 +33,12 @@ export function Hero() {
         <div className="relative order-1 min-w-72 flex-1 pb-6 pe-6 md:order-2">
           <div aria-hidden="true" className="absolute inset-y-6 bottom-0 end-0 start-6 rounded-[28px] bg-orange md:rounded-[32px]" />
           <div className="relative flex aspect-[5/4] w-full items-center justify-center rounded-[24px] bg-sky text-lg font-semibold text-navy md:rounded-[28px]">
-            بنر 1 من 4
+            {banner ? (
+              <Link href={banner.href ?? "/shop"} className="absolute inset-0">
+                <Image src={banner.image} alt={banner.title ?? ""} fill sizes="(min-width:768px) 40vw, 90vw" className="rounded-[24px] object-cover md:rounded-[28px]" />
+              </Link>
+            ) : "Pingo"}
           </div>
-        </div>
-        <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2" aria-hidden="true">
-          <span className="h-2 w-7 rounded-full bg-white" />
-          <span className="h-2 w-2 rounded-full bg-white/50" />
-          <span className="h-2 w-2 rounded-full bg-white/50" />
-          <span className="h-2 w-2 rounded-full bg-white/50" />
         </div>
       </div>
     </section>
@@ -87,7 +87,19 @@ const PROMOS = [
   { title: "أطقم التدريبات", href: "/c/training-kits", bg: "bg-sky" },
 ];
 
-export function PromoBanners() {
+export function PromoBanners({ banners = [] }: { banners?: Banner[] }) {
+  if (banners.length) {
+    return (
+      <section className="mx-auto grid max-w-7xl gap-5 px-4 pt-16 md:grid-cols-3 md:px-8">
+        {banners.slice(0, 3).map((b) => (
+          <Link key={b.id} href={b.href ?? "/shop"} className="relative flex aspect-[4/3] items-end overflow-hidden rounded-[20px] bg-sky p-4">
+            <Image src={b.image} alt="" fill sizes="(min-width:768px) 33vw, 90vw" className="object-cover" />
+            {b.title && <span className="relative rounded-2xl bg-white px-5 py-3 text-xl font-extrabold text-navy">{b.title}</span>}
+          </Link>
+        ))}
+      </section>
+    );
+  }
   return (
     <section className="mx-auto grid max-w-7xl gap-5 px-4 pt-16 md:grid-cols-3 md:px-8">
       {PROMOS.map((p) => (
