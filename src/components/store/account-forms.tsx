@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { customerSignIn, customerSignUp, trackOrder, type AccState, type TrackState } from "@/app/account/actions";
 
 const field = "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none focus:border-brand";
@@ -56,5 +56,20 @@ export function TrackForm() {
       )}
       <button disabled={p} className={btn}>تتبّع</button>
     </form>
+  );
+}
+
+export function AuthPanel() {
+  const [mode, setMode] = useState<"in" | "up">("in");
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+      {mode === "in" ? <SignInForm /> : <SignUpForm />}
+      <p className="text-center text-muted">
+        {mode === "in" ? "ما عندك حساب؟ " : "عندك حساب؟ "}
+        <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="font-bold text-brand underline hover:text-brand-deep">
+          {mode === "in" ? "أنشئ حسابك" : "سجّل دخولك"}
+        </button>
+      </p>
+    </div>
   );
 }

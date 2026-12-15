@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { customerSignOut } from "@/app/account/actions";
-import { SignInForm, SignUpForm } from "@/components/store/account-forms";
+import { AuthPanel } from "@/components/store/account-forms";
 import { PageTitle, StoreShell } from "@/components/store/shell";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -11,12 +11,7 @@ async function Content() {
   const db = await createServerSupabase();
   const { data } = await db.auth.getUser();
   if (!data.user) {
-    return (
-      <div className="grid gap-10 md:grid-cols-2">
-        <SignInForm />
-        <SignUpForm />
-      </div>
-    );
+    return <AuthPanel />;
   }
   const { data: c } = await db.from("customers").select("full_name, phone, email").eq("auth_user_id", data.user.id).maybeSingle();
   return (
