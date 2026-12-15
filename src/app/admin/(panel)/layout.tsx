@@ -28,14 +28,14 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   return (
     <div className="flex min-h-screen flex-col bg-mist md:flex-row">
-      <aside className="print:hidden flex flex-col gap-6 bg-navy p-5 text-white md:w-[260px] md:min-h-screen md:shrink-0">
+      <aside className="print:hidden flex flex-col gap-6 bg-brand p-5 text-white md:w-[260px] md:min-h-screen md:shrink-0">
         <Logo rounded />
         <NavLinks items={NAV.filter((n) => n.roles.includes(staff.role)).map(({ href, label }) => ({ href, label }))} />
-        <div className="mt-auto flex flex-col gap-2 border-t border-white/20 pt-4 text-sm">
+        <div className="mt-auto flex flex-col gap-2 border-t border-white/30 pt-4 text-sm">
           <span className="font-bold">{staff.fullName} · {ROLE_LABEL[staff.role]}</span>
-          <span dir="ltr" className="text-start text-white/70">{staff.email}</span>
+          <span dir="ltr" className="text-start text-white">{staff.email}</span>
           <form action={signOut}><button className="rounded-full border border-white/40 px-4 py-1.5 font-bold hover:bg-white/10">خروج</button></form>
-          <Link href="/" className="text-white/70 underline">عرض المتجر</Link>
+          <Link href="/" className="text-white underline">عرض المتجر</Link>
         </div>
       </aside>
       <div className="flex-1 p-4 md:p-8">{children}</div>
