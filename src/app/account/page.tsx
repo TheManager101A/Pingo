@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { customerSignOut } from "@/app/account/actions";
 import { AuthPanel } from "@/components/store/account-forms";
@@ -18,6 +19,7 @@ async function Content() {
     return <AuthPanel />;
   }
   const staff = await getStaff();
+  if (staff) redirect(staff.mustChangePassword ? "/admin/change-password" : staff.role === "cashier" ? "/admin/pos" : "/admin");
   const { data: c } = await db.from("customers").select("id, full_name, phone, email").eq("auth_user_id", data.user.id).maybeSingle();
   const { data: orders } = c
     ? await db.from("orders").select("id, number, status, total, created_at").eq("customer_id", c.id).order("number", { ascending: false }).limit(20)
@@ -27,7 +29,6 @@ async function Content() {
       <p>أهلاً <strong className="text-navy">{c?.full_name ?? data.user.email}</strong></p>
       <p dir="ltr" className="text-start text-muted">{data.user.email}</p>
       {c?.phone && <p dir="ltr" className="text-start">{c.phone}</p>}
-      {staff && <Link href="/admin" className="rounded-full bg-orange px-6 py-3 text-center font-extrabold text-ink">الدخول إلى لوحة الإدارة ←</Link>}
       <Link href="/wishlist" className="font-bold text-brand underline">قائمة الأمنيات</Link>
       <form action={customerSignOut}><button className="rounded-full border-2 border-navy px-6 py-2 font-bold text-navy">تسجيل الخروج</button></form>
     </div>

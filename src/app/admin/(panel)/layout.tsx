@@ -8,7 +8,7 @@ import { ROLE_LABEL, requireStaff, type Role } from "@/lib/auth";
 const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin", label: "لوحة التحكم", roles: ["owner", "accountant"] },
   { href: "/admin/orders", label: "الطلبات", roles: ["owner", "accountant"] },
-  { href: "/admin/products", label: "المنتجات والمخزون", roles: ["owner", "accountant"] },
+  { href: "/admin/products", label: "المخزون", roles: ["accountant"] },
   { href: "/admin/invoices", label: "الفواتير", roles: ["owner", "accountant"] },
   { href: "/admin/pos", label: "نقطة البيع", roles: ["owner", "cashier"] },
   { href: "/admin/cash", label: "الصندوق", roles: ["owner", "cashier"] },
@@ -18,19 +18,30 @@ const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin/employees", label: "الموظفون والدوام", roles: ["owner", "accountant"] },
   { href: "/admin/shifts", label: "الشيفتات", roles: ["owner", "accountant"] },
   { href: "/admin/reports", label: "التقارير", roles: ["owner", "accountant"] },
-  { href: "/admin/categories", label: "الأقسام", roles: ["owner"] },
-  { href: "/admin/banners", label: "البانرات", roles: ["owner"] },
-  { href: "/admin/settings", label: "الإعدادات", roles: ["owner"] },
   { href: "/admin/staff", label: "حسابات الدخول", roles: ["owner"] },
+];
+
+const STORE_NAV = [
+  { href: "/admin/products", label: "المنتجات والأسعار" },
+  { href: "/admin/categories", label: "الأقسام" },
+  { href: "/admin/banners", label: "البانرات" },
+  { href: "/admin/settings", label: "إعدادات المتجر" },
 ];
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
+  const home = staff.role === "cashier" ? "/admin/pos" : "/admin";
   return (
     <div className="flex min-h-screen flex-col bg-mist md:flex-row">
       <aside className="print:hidden flex flex-col gap-6 bg-brand p-5 text-white md:w-[260px] md:min-h-screen md:shrink-0">
-        <Logo rounded />
+        <Logo rounded href={home} />
         <NavLinks items={NAV.filter((n) => n.roles.includes(staff.role)).map(({ href, label }) => ({ href, label }))} />
+        {staff.role === "owner" && (
+          <div className="flex flex-col gap-1 border-t border-white/30 pt-4">
+            <p className="px-3.5 pb-1 text-sm font-extrabold tracking-wide text-white/90">إدارة المتجر</p>
+            <NavLinks items={STORE_NAV} />
+          </div>
+        )}
         <div className="mt-auto flex flex-col gap-2 border-t border-white/30 pt-4 text-sm">
           <span className="font-bold">{staff.fullName} · {ROLE_LABEL[staff.role]}</span>
           <span dir="ltr" className="text-start text-white">{staff.email}</span>

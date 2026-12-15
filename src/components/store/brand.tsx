@@ -28,12 +28,12 @@ export function Hanger({
 }
 
 /** Logo crop: the source image is a blue square, so we show its centered wordmark band. */
-export function Logo({ size = "md", rounded = false }: { size?: "md" | "sm"; rounded?: boolean }) {
+export function Logo({ size = "md", rounded = false, href = "/" }: { size?: "md" | "sm"; rounded?: boolean; href?: string }) {
   const w = size === "md" ? 168 : 132;
   const h = size === "md" ? 56 : 44;
   return (
     <Link
-      href="/"
+      href={href}
       aria-label="Pingo"
       className={`block shrink-0 overflow-hidden ${rounded ? "rounded-xl" : ""}`}
       style={{ width: w, height: h }}
