@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavLinks } from "@/components/admin/nav-links";
 import { Suspense } from "react";
 import { signOut } from "@/app/admin/actions";
 import { Logo } from "@/components/store/brand";
@@ -27,13 +28,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   return (
     <div className="flex min-h-screen flex-col bg-mist md:flex-row">
-      <aside className="print:hidden flex flex-col gap-6 bg-navy p-5 text-white md:w-64 md:min-h-screen">
+      <aside className="print:hidden flex flex-col gap-6 bg-navy p-5 text-white md:w-[260px] md:min-h-screen md:shrink-0">
         <Logo rounded />
-        <nav className="flex flex-row flex-wrap gap-1 md:flex-col" aria-label="قائمة الإدارة">
-          {NAV.filter((n) => n.roles.includes(staff.role)).map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-xl px-4 py-2.5 font-semibold hover:bg-white/10">{n.label}</Link>
-          ))}
-        </nav>
+        <NavLinks items={NAV.filter((n) => n.roles.includes(staff.role)).map(({ href, label }) => ({ href, label }))} />
         <div className="mt-auto flex flex-col gap-2 border-t border-white/20 pt-4 text-sm">
           <span className="font-bold">{staff.fullName} · {ROLE_LABEL[staff.role]}</span>
           <span dir="ltr" className="text-start text-white/70">{staff.email}</span>
