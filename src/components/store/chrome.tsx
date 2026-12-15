@@ -81,14 +81,14 @@ export function Footer() {
   const col = "flex flex-col gap-2.5 text-[15px]";
   const title = "text-[17px] font-bold";
   return (
-    <footer className="bg-navy text-white">
+    <footer className="bg-brand text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap gap-10 px-4 pb-7 pt-12 md:px-8">
         <div className="flex min-w-72 flex-[2] flex-col gap-3.5">
           <Logo rounded />
           <p dir="ltr" className="font-display text-xl font-semibold text-right">Your Mood.. Your Shirt</p>
           <div className="flex gap-1">
-            <a href="#" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-brand"><Facebook /></a>
-            <a href="#" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-brand"><Instagram /></a>
+            <a href="#" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Facebook /></a>
+            <a href="#" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Instagram /></a>
           </div>
         </div>
         <div className={`${col} min-w-40 flex-1`}>
@@ -109,7 +109,7 @@ export function Footer() {
           <Link href="/refund-returns">سياسة التبديل والإرجاع</Link>
         </div>
       </div>
-      <div dir="ltr" className="border-t border-white/20 px-4 py-4 text-center text-sm text-mist">© 2026 Pingo</div>
+      <div dir="ltr" className="border-t border-white/30 px-4 py-4 text-center text-sm text-white">© 2026 Pingo</div>
     </footer>
   );
 }
