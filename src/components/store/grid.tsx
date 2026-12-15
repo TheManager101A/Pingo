@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 import { ProductCard } from "./product";
 import type { StoreProduct } from "@/lib/catalog";
 
@@ -5,7 +6,7 @@ export function ProductGrid({ products }: { products: StoreProduct[] }) {
   if (!products.length) {
     return (
       <div className="rounded-[20px] bg-mist p-12 text-center text-lg font-bold text-navy">
-        ما في منتجات بهذا القسم حالياً. تابعنا قريباً.
+        <T ar="ما في منتجات بهذا القسم حالياً. تابعنا قريباً." en="No products in this section yet. Check back soon." />
       </div>
     );
   }

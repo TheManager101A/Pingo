@@ -39,7 +39,7 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
           {o.city && <p><b>العنوان:</b> {o.city} · {o.address}</p>}
           <p><b>الدفع:</b> {PAY[o.payment_method] ?? o.payment_method}</p>
         </section>
-        <table className="mt-6 w-full">
+        <div className="overflow-x-auto"><table className="mt-6 w-full">
           <thead><tr className="border-b border-line text-muted"><th className="py-2 text-start">المنتج</th><th className="text-start">الكمية</th><th className="text-start">السعر</th><th className="text-start">المجموع</th></tr></thead>
           <tbody>
             {(items ?? []).map((i) => (
@@ -49,7 +49,7 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         <dl className="mt-4 ms-auto flex max-w-xs flex-col gap-1">
           <div className="flex justify-between"><dt>المجموع</dt><dd>{money(o.subtotal)}</dd></div>
           {Number(o.discount) > 0 && <div className="flex justify-between"><dt>الخصم</dt><dd>- {money(o.discount)}</dd></div>}

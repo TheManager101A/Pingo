@@ -31,12 +31,12 @@ export function Hanger({
 export function Logo({ size = "md", rounded = false, href = "/" }: { size?: "md" | "sm"; rounded?: boolean; href?: string }) {
   const w = size === "md" ? 168 : 132;
   const h = size === "md" ? 56 : 44;
+  const dim = size === "md" ? "h-11 w-[132px] sm:h-14 sm:w-[168px]" : "h-11 w-[132px]";
   return (
     <Link
       href={href}
       aria-label="Pingo"
-      className={`block shrink-0 overflow-hidden ${rounded ? "rounded-xl" : ""}`}
-      style={{ width: w, height: h }}
+      className={`block shrink-0 overflow-hidden ${dim} ${rounded ? "rounded-xl" : ""}`}
     >
       <Image
         src="/brand/pingo-logo.png"
@@ -57,7 +57,7 @@ export function SectionTitle({
 }: {
   children: React.ReactNode;
   href?: string;
-  linkLabel?: string;
+  linkLabel?: React.ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
@@ -67,7 +67,7 @@ export function SectionTitle({
       </div>
       {href && (
         <Link href={href} className="font-bold text-brand hover:text-brand-deep">
-          {linkLabel} ←
+          {linkLabel} <span className="rtl:hidden">→</span><span className="ltr:hidden">←</span>
         </Link>
       )}
     </div>

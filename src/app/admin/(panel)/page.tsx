@@ -32,7 +32,7 @@ export default async function Dashboard() {
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="آخر الطلبات">
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full">
             <thead><tr><th className={th}>#</th><th className={th}>الزبون</th><th className={th}>المجموع</th><th className={th}>الحالة</th></tr></thead>
             <tbody>
               {(recent.data ?? []).map((o) => (
@@ -45,7 +45,7 @@ export default async function Dashboard() {
               ))}
               {!recent.data?.length && <tr><td colSpan={4} className="py-6 text-center text-muted">ما في طلبات لسا</td></tr>}
             </tbody>
-          </table>
+          </table></div>
         </Card>
         <Card title="مخزون منخفض">
           <ul className="flex flex-col gap-2">

@@ -4,6 +4,7 @@ export type CartItem = {
   variantId: string;
   slug: string;
   name: string;
+  nameEn?: string | null;
   size: string | null;
   color: string | null;
   price: number;

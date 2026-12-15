@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProductGrid } from "@/components/store/grid";
 import { PageTitle, StoreShell } from "@/components/store/shell";
+import { T } from "@/lib/i18n";
 import { getAllProducts } from "@/lib/store";
 
 export const metadata: Metadata = { title: "آخر المنتجات | Pingo" };
@@ -9,7 +10,7 @@ export default async function ShopPage() {
   const products = await getAllProducts();
   return (
     <StoreShell>
-      <PageTitle crumbs={[{ label: "الرئيسية", href: "/" }, { label: "آخر المنتجات" }]}>آخر المنتجات</PageTitle>
+      <PageTitle crumbs={[{ label: "الرئيسية", en: "Home", href: "/" }, { label: "آخر المنتجات", en: "Latest products" }]}><T ar="آخر المنتجات" en="Latest products" /></PageTitle>
       <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
         <ProductGrid products={products} />
       </section>

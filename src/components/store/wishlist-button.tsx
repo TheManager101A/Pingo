@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { useT } from "@/lib/i18n";
 import { getWishlistIds, toggleWishlist } from "@/app/wishlist/actions";
 
 let shared: Promise<{ signedIn: boolean; ids: string[] }> | null = null;
@@ -10,6 +11,7 @@ export function WishlistButton({ productId, className }: { productId: string; cl
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const t = useT();
   useEffect(() => {
     shared ??= getWishlistIds();
     let live = true;
@@ -18,7 +20,7 @@ export function WishlistButton({ productId, className }: { productId: string; cl
   }, [productId]);
   return (
     <button
-      aria-label={saved ? "إزالة من قائمة الأمنيات" : "إضافة إلى قائمة الأمنيات"}
+      aria-label={saved ? t("إزالة من قائمة الأمنيات", "Remove from wishlist") : t("إضافة إلى قائمة الأمنيات", "Add to wishlist")}
       aria-pressed={saved}
       disabled={pending}
       className={className}

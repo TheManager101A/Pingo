@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LangSync } from "@/lib/i18n";
 import { CartDrawer } from "@/components/store/cart";
 import "./globals.css";
 
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl">
       <body className="min-h-screen antialiased">
+        <LangSync />
         {children}
         <CartDrawer />
       </body>

@@ -6,13 +6,14 @@ type ListRow = {
   id: string;
   slug: string;
   name_ar: string;
+  name_en: string | null;
   is_new: boolean;
   product_variants: { price: number; sale_price: number | null; active: boolean }[];
   product_images: { url: string; sort: number }[];
 };
 
 const LIST_SELECT =
-  "id, slug, name_ar, is_new, product_variants(price, sale_price, active), product_images(url, sort)";
+  "id, slug, name_ar, name_en, is_new, product_variants(price, sale_price, active), product_images(url, sort)";
 
 function toCard(p: ListRow): StoreProduct {
   const variants = p.product_variants.filter((v) => v.active);
@@ -25,6 +26,7 @@ function toCard(p: ListRow): StoreProduct {
     id: p.id,
     slug: p.slug,
     name: p.name_ar,
+    nameEn: p.name_en,
     price,
     salePrice: price !== null && base !== null && price < base ? base : null,
     isNew: p.is_new,
@@ -55,11 +57,11 @@ export async function getCategory(slug: string): Promise<Category | null> {
   if (!db) return null;
   const { data } = await db
     .from("categories")
-    .select("id, slug, name_ar")
+    .select("id, slug, name_ar, name_en")
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();
-  return data ? { id: data.id, slug: data.slug, name: data.name_ar } : null;
+  return data ? { id: data.id, slug: data.slug, name: data.name_ar, nameEn: data.name_en } : null;
 }
 
 export async function getCategoryProducts(categoryId: string): Promise<StoreProduct[]> {
@@ -84,7 +86,7 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
   const { data } = await db
     .from("products")
     .select(
-      "id, slug, name_ar, description_ar, is_new, categories(id, slug, name_ar), product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, color, sort)",
+      "id, slug, name_ar, name_en, description_ar, description_en, is_new, categories(id, slug, name_ar, name_en), product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, color, sort)",
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -94,9 +96,11 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
     id: string;
     slug: string;
     name_ar: string;
+    name_en: string | null;
     description_ar: string | null;
+    description_en: string | null;
     is_new: boolean;
-    categories: { id: string; slug: string; name_ar: string } | null;
+    categories: { id: string; slug: string; name_ar: string; name_en: string | null } | null;
     product_variants: {
       id: string;
       size: string | null;
@@ -113,10 +117,12 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
     id: row.id,
     slug: row.slug,
     name: row.name_ar,
+    nameEn: row.name_en,
     description: row.description_ar,
+    descriptionEn: row.description_en,
     isNew: row.is_new,
     category: row.categories
-      ? { id: row.categories.id, slug: row.categories.slug, name: row.categories.name_ar }
+      ? { id: row.categories.id, slug: row.categories.slug, name: row.categories.name_ar, nameEn: row.categories.name_en }
       : null,
     images: [...row.product_images]
       .sort((a, b) => a.sort - b.sort)

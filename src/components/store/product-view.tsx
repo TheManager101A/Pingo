@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { cartStore } from "@/lib/cart-store";
 import { formatPrice, type ProductDetail } from "@/lib/catalog";
 import { Hanger } from "./brand";
@@ -10,6 +11,8 @@ import { Hanger } from "./brand";
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 
 export function ProductView({ product }: { product: ProductDetail }) {
+  const t = useT();
+  const pname = t(product.name, product.nameEn);
   const colors = useMemo(() => {
     const m = new Map<string, string | null>();
     product.variants.forEach((v) => v.color && !m.has(v.color) && m.set(v.color, v.colorHex));
@@ -44,14 +47,15 @@ export function ProductView({ product }: { product: ProductDetail }) {
   const discount = hasSale && original ? Math.round((1 - price / original) * 100) : null;
 
   function add() {
-    if (sizes.length && !size) return setMsg({ ok: false, text: "اختر المقاس أولاً" });
-    if (!current) return setMsg({ ok: false, text: "هذا الخيار غير متوفر" });
-    if (current.stock < qty) return setMsg({ ok: false, text: "الكمية المطلوبة غير متوفرة" });
+    if (sizes.length && !size) return setMsg({ ok: false, text: t("اختر المقاس أولاً", "Choose a size first") });
+    if (!current) return setMsg({ ok: false, text: t("هذا الخيار غير متوفر", "This option is not available") });
+    if (current.stock < qty) return setMsg({ ok: false, text: t("الكمية المطلوبة غير متوفرة", "Requested quantity is not available") });
     cartStore.add(
       {
         variantId: current.id,
         slug: product.slug,
         name: product.name,
+        nameEn: product.nameEn,
         size: current.size,
         color: current.color,
         price: current.salePrice ?? current.price,
@@ -59,7 +63,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
       },
       qty,
     );
-    setMsg({ ok: true, text: "انضافت للسلة" });
+    setMsg({ ok: true, text: t("انضافت للسلة", "Added to cart") });
   }
 
   const chip = (selected: boolean, disabled = false) =>
@@ -69,16 +73,16 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 md:px-8">
-      <nav aria-label="مسار التنقل" className="mb-6 flex flex-wrap gap-2 text-sm text-muted">
-        <Link href="/" className="hover:text-brand">الرئيسية</Link>/
-        {product.category && (<><Link href={`/c/${product.category.slug}`} className="hover:text-brand">{product.category.name}</Link>/</>)}
-        <span className="text-ink">{product.name}</span>
+      <nav aria-label={t("مسار التنقل", "Breadcrumb")} className="mb-6 flex flex-wrap gap-2 text-sm text-muted">
+        <Link href="/" className="hover:text-brand">{t("الرئيسية", "Home")}</Link>/
+        {product.category && (<><Link href={`/c/${product.category.slug}`} className="hover:text-brand">{t(product.category.name, product.category.nameEn)}</Link>/</>)}
+        <span className="text-ink">{pname}</span>
       </nav>
       <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
         <div>
           <div className="relative aspect-[3/4] overflow-hidden rounded-[24px] bg-mist">
             {images[active] ? (
-              <Image src={images[active].url} alt={product.name} fill priority sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+              <Image src={images[active].url} alt={pname} fill priority sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center text-sky"><Hanger className="h-20 w-24" strokeWidth={4} /></div>
             )}
@@ -89,7 +93,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
                 <button
                   key={img.url}
                   onClick={() => setActive(i)}
-                  aria-label={`صورة ${i + 1}`}
+                  aria-label={`${t("صورة", "Image")} ${i + 1}`}
                   className={`relative aspect-square overflow-hidden rounded-xl border-2 ${i === active ? "border-brand" : "border-transparent"}`}
                 >
                   <Image src={img.url} alt="" fill sizes="120px" className="object-cover" />
@@ -102,9 +106,9 @@ export function ProductView({ product }: { product: ProductDetail }) {
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap gap-2">
             {discount ? <span dir="ltr" className="rounded-full bg-orange px-3 py-1 text-sm font-bold text-ink">-{discount}%</span> : null}
-            {product.isNew && <span className="rounded-full bg-orange px-3 py-1 text-sm font-bold text-ink">جديد</span>}
+            {product.isNew && <span className="rounded-full bg-orange px-3 py-1 text-sm font-bold text-ink">{t("جديد", "New")}</span>}
           </div>
-          <h1 className="font-display text-4xl font-extrabold leading-tight text-navy md:text-5xl">{product.name}</h1>
+          <h1 className="font-display text-4xl font-extrabold leading-tight text-navy md:text-5xl">{pname}</h1>
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-extrabold text-navy">{formatPrice(price)}</span>
             {hasSale && original && <span className="text-xl text-muted line-through">{formatPrice(original)}</span>}
@@ -112,7 +116,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
           {colors.length > 0 && (
             <div>
-              <div className="mb-2 font-bold">اللون: <span className="font-normal text-muted">{color}</span></div>
+              <div className="mb-2 font-bold">{t("اللون", "Colour")}: <span className="font-normal text-muted">{color}</span></div>
               <div className="flex flex-wrap gap-3">
                 {colors.map((c) => (
                   <button
@@ -130,7 +134,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
           {sizes.length > 0 && (
             <div>
-              <div className="mb-2 font-bold">المقاس: <span className="font-normal text-muted">{size ?? "اختر مقاسك"}</span></div>
+              <div className="mb-2 font-bold">{t("المقاس", "Size")}: <span className="font-normal text-muted">{size ?? t("اختر مقاسك", "Choose your size")}</span></div>
               <div className="flex flex-wrap gap-2.5">
                 {sizes.map((s) => {
                   const v = variantFor(s);
@@ -147,26 +151,26 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-3 rounded-full border-2 border-line px-3 py-1.5" dir="ltr">
-              <button aria-label="نقصان" onClick={() => setQty(Math.max(1, qty - 1))} className="h-8 w-8 text-xl font-bold">−</button>
+              <button aria-label={t("نقصان", "Decrease")} onClick={() => setQty(Math.max(1, qty - 1))} className="h-8 w-8 text-xl font-bold">−</button>
               <span className="w-6 text-center font-bold">{qty}</span>
-              <button aria-label="زيادة" onClick={() => setQty(Math.min(20, qty + 1))} className="h-8 w-8 text-xl font-bold">+</button>
+              <button aria-label={t("زيادة", "Increase")} onClick={() => setQty(Math.min(20, qty + 1))} className="h-8 w-8 text-xl font-bold">+</button>
             </div>
             <button onClick={add} className="flex-1 rounded-full bg-orange px-8 py-3.5 text-lg font-bold text-ink transition hover:bg-orange-deep">
-              أضف إلى السلة
+              {t("أضف إلى السلة", "Add to cart")}
             </button>
           </div>
           <p role="status" className={`min-h-6 font-bold ${msg?.ok ? "text-green-700" : "text-red-700"}`}>{msg?.text}</p>
 
           <ul className="flex flex-col gap-2 rounded-2xl bg-mist p-4 text-[15px]">
-            <li>توصيل لكل المدن، الرسوم تظهر عند الدفع</li>
-            <li>الدفع عند الاستلام</li>
-            <li><Link href="/refund-returns" className="underline">سياسة التبديل والإرجاع</Link></li>
+            <li>{t("توصيل لكل المدن، الرسوم تظهر عند الدفع", "Delivery to all cities, fee shown at checkout")}</li>
+            <li>{t("الدفع عند الاستلام", "Cash on delivery")}</li>
+            <li><Link href="/refund-returns" className="underline">{t("سياسة التبديل والإرجاع", "Exchange & return policy")}</Link></li>
           </ul>
 
           {product.description && (
             <div className="border-t border-line pt-5">
-              <h2 className="mb-2 text-lg font-bold text-navy">الوصف</h2>
-              <p className="leading-8 text-muted">{product.description}</p>
+              <h2 className="mb-2 text-lg font-bold text-navy">{t("الوصف", "Description")}</h2>
+              <p className="leading-8 text-muted">{t(product.description, product.descriptionEn)}</p>
             </div>
           )}
         </div>

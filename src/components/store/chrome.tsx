@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MENU } from "@/lib/catalog";
+import { LangSwitch, T } from "@/lib/i18n";
 import { Logo } from "./brand";
 import { CartButton } from "./cart";
 
@@ -16,7 +17,7 @@ const Instagram = () => (
 );
 
 const iconBtn =
-  "flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/15";
+  "flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 sm:h-11 sm:w-11";
 
 export function TopBar() {
   return (
@@ -26,11 +27,8 @@ export function TopBar() {
           <a href="#" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center"><Facebook /></a>
           <a href="#" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center"><Instagram /></a>
         </div>
-        <span className="hidden font-semibold sm:block">توصيل لكل المدن · الدفع عند الاستلام</span>
-        <div className="flex items-center gap-2 font-bold">
-          <span className="rounded-full bg-white px-3.5 py-0.5 text-navy">عربي</span>
-          <span className="px-2">EN</span>
-        </div>
+        <span className="hidden font-semibold sm:block"><T ar="توصيل لكل المدن · الدفع عند الاستلام" en="Delivery to all cities · Cash on delivery" /></span>
+        <LangSwitch />
       </div>
     </div>
   );
@@ -39,12 +37,12 @@ export function TopBar() {
 export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-brand shadow-sm">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-4 md:px-8">
         <Logo />
         <nav aria-label="القائمة الرئيسية" className="hidden items-center gap-5 text-[15px] font-semibold text-white xl:flex">
           {MENU.map((m) => (
             <Link key={m.href} href={m.href} className="whitespace-nowrap transition hover:opacity-80">
-              {m.label}
+              <T ar={m.label} en={m.en} />
             </Link>
           ))}
         </nav>
@@ -66,7 +64,7 @@ export function Header() {
             <nav className="absolute end-0 top-14 w-64 rounded-2xl bg-white p-3 shadow-xl">
               {MENU.map((m) => (
                 <Link key={m.href} href={m.href} className="block rounded-xl px-4 py-3 font-semibold text-navy hover:bg-mist">
-                  {m.label}
+                  <T ar={m.label} en={m.en} />
                 </Link>
               ))}
             </nav>
@@ -83,30 +81,30 @@ export function Footer() {
   return (
     <footer className="bg-brand text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap gap-10 px-4 pb-7 pt-12 md:px-8">
-        <div className="flex min-w-72 flex-[2] flex-col gap-3.5">
+        <div className="flex min-w-[min(18rem,100%)] flex-[2] flex-col gap-3.5">
           <Logo rounded />
-          <p dir="ltr" className="font-display text-xl font-semibold text-right">Your Mood.. Your Shirt</p>
+          <p dir="ltr" className="font-display text-xl font-semibold ltr:text-left rtl:text-right">Your Mood.. Your Shirt</p>
           <div className="flex gap-1">
             <a href="#" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Facebook /></a>
             <a href="#" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Instagram /></a>
           </div>
         </div>
-        <div className={`${col} min-w-40 flex-1`}>
-          <span className={title}>التسوق</span>
+        <div className={`${col} min-w-[min(10rem,100%)] flex-1`}>
+          <span className={title}><T ar="التسوق" en="Shop" /></span>
           {MENU.slice(0, 1).concat(MENU.slice(1, 2), MENU.slice(5)).map((m) => (
-            <Link key={m.href} href={m.href}>{m.label}</Link>
+            <Link key={m.href} href={m.href}><T ar={m.label} en={m.en} /></Link>
           ))}
         </div>
         <div className={`${col} min-w-40 flex-1`}>
-          <span className={title}>حسابي</span>
-          <Link href="/account">تسجيل الدخول</Link>
-          <Link href="/wishlist">قائمة الأمنيات</Link>
-          <Link href="/track">تتبّع طلبيتك</Link>
+          <span className={title}><T ar="حسابي" en="My account" /></span>
+          <Link href="/account"><T ar="تسجيل الدخول" en="Sign in" /></Link>
+          <Link href="/wishlist"><T ar="قائمة الأمنيات" en="Wishlist" /></Link>
+          <Link href="/track"><T ar="تتبّع طلبيتك" en="Track your order" /></Link>
         </div>
-        <div className={`${col} min-w-44 flex-1`}>
-          <span className={title}>السياسات</span>
-          <Link href="/privacy-policy">سياسة الخصوصية</Link>
-          <Link href="/refund-returns">سياسة التبديل والإرجاع</Link>
+        <div className={`${col} min-w-[min(11rem,100%)] flex-1`}>
+          <span className={title}><T ar="السياسات" en="Policies" /></span>
+          <Link href="/privacy-policy"><T ar="سياسة الخصوصية" en="Privacy policy" /></Link>
+          <Link href="/refund-returns"><T ar="سياسة التبديل والإرجاع" en="Exchange & return policy" /></Link>
         </div>
       </div>
       <div dir="ltr" className="border-t border-white/30 px-4 py-4 text-center text-sm text-white">© 2026 Pingo</div>

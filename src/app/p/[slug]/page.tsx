@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { T } from "@/lib/i18n";
 import { ProductRow } from "@/components/store/product";
 import { ProductView } from "@/components/store/product-view";
 import { StoreShell } from "@/components/store/shell";
@@ -15,7 +16,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       <ProductView product={product} />
       {related.length > 0 && (
         <div className="bg-mist pb-16">
-          <ProductRow title="منتجات مشابهة" href={product.category ? `/c/${product.category.slug}` : "/shop"} products={related} />
+          <ProductRow title={<T ar="منتجات مشابهة" en="Related products" />} href={product.category ? `/c/${product.category.slug}` : "/shop"} products={related} />
         </div>
       )}
     </>
