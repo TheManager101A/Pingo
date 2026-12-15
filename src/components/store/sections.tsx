@@ -7,7 +7,7 @@ import { Hanger, SectionTitle } from "./brand";
 
 export function Hero({ banner }: { banner?: Banner }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-8">
+    <section className="mx-auto max-w-none px-4 pt-6 md:px-8 xl:px-14 md:pt-8">
       <div className="relative flex flex-wrap items-center gap-8 overflow-hidden rounded-[28px] bg-brand p-5 pb-12 md:gap-12 md:rounded-[36px] md:p-14">
         <Hanger
           className="pointer-events-none absolute -bottom-14 -start-10 h-72 w-[22rem] text-white opacity-[0.14]"
@@ -62,7 +62,7 @@ export function Marquee() {
 
 export function CategoryTiles() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-16 md:px-8">
+    <section className="mx-auto max-w-none px-4 pt-16 md:px-8 xl:px-14">
       <SectionTitle><T ar="تصفح التصنيفات" en="Browse categories" /></SectionTitle>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
         {CATEGORY_TILES.map((c, i) => (
@@ -91,7 +91,7 @@ const PROMOS = [
 export function PromoBanners({ banners = [] }: { banners?: Banner[] }) {
   if (banners.length) {
     return (
-      <section className="mx-auto grid max-w-7xl gap-5 px-4 pt-16 md:grid-cols-3 md:px-8">
+      <section className="mx-auto grid max-w-none gap-5 px-4 pt-16 md:grid-cols-3 md:px-8 xl:px-14">
         {banners.slice(0, 3).map((b) => (
           <Link key={b.id} href={b.href ?? "/shop"} className="relative flex aspect-[4/3] items-end overflow-hidden rounded-[20px] bg-sky p-4">
             <Image src={b.image} alt="" fill sizes="(min-width:768px) 33vw, 90vw" className="object-cover" />
@@ -102,7 +102,7 @@ export function PromoBanners({ banners = [] }: { banners?: Banner[] }) {
     );
   }
   return (
-    <section className="mx-auto grid max-w-7xl gap-5 px-4 pt-16 md:grid-cols-3 md:px-8">
+    <section className="mx-auto grid max-w-none gap-5 px-4 pt-16 md:grid-cols-3 md:px-8 xl:px-14">
       {PROMOS.map((p) => (
         <div key={p.href} className={`relative flex aspect-[4/3] items-end rounded-[20px] p-4 ${p.bg}`}>
           <div className="flex flex-col items-start gap-2.5 rounded-2xl bg-white px-5 py-3.5">
@@ -126,7 +126,7 @@ const PERKS = [
 export function ValueStrip() {
   return (
     <section className="mt-16 bg-mist">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-9 md:grid-cols-3 md:px-8">
+      <div className="mx-auto grid max-w-none gap-6 px-4 py-9 md:grid-cols-3 md:px-8 xl:px-14">
         {PERKS.map((p) => (
           <div key={p.title} className="flex items-center gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-white">

@@ -93,9 +93,9 @@ export function ProductRow({
   rich?: boolean;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-16 md:px-8">
+    <section className="mx-auto max-w-none px-4 pt-16 md:px-8 xl:px-14">
       <SectionTitle href={href} linkLabel={linkLabel ?? <T ar="مشاهدة الكل" en="View all" />}>{title}</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4 2xl:grid-cols-5">
         {products.length
           ? products.map((p) => <ProductCard key={p.id} product={p} rich={rich} />)
           : PLACEHOLDER_NAMES.map((n) => <ProductCard key={n} fallbackName={n} rich={rich} />)}

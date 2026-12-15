@@ -9,7 +9,7 @@ export default function CartPage() {
   return (
     <StoreShell>
       <PageTitle crumbs={[{ label: "الرئيسية", en: "Home", href: "/" }, { label: "السلة", en: "Cart" }]}><T ar="سلة التسوق" en="Shopping cart" /></PageTitle>
-      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
+      <section className="mx-auto max-w-none px-4 py-10 md:px-8 xl:px-14">
         <CartPageContent />
       </section>
     </StoreShell>

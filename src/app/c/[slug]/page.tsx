@@ -13,7 +13,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
   return (
     <>
       <PageTitle crumbs={[{ label: "الرئيسية", en: "Home", href: "/" }, { label: category.name, en: category.nameEn ?? undefined }]}><T ar={category.name} en={category.nameEn} /></PageTitle>
-      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
+      <section className="mx-auto max-w-none px-4 py-10 md:px-8 xl:px-14">
         <ProductGrid products={products} />
       </section>
     </>

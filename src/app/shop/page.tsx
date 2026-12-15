@@ -11,7 +11,7 @@ export default async function ShopPage() {
   return (
     <StoreShell>
       <PageTitle crumbs={[{ label: "الرئيسية", en: "Home", href: "/" }, { label: "آخر المنتجات", en: "Latest products" }]}><T ar="آخر المنتجات" en="Latest products" /></PageTitle>
-      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
+      <section className="mx-auto max-w-none px-4 py-10 md:px-8 xl:px-14">
         <ProductGrid products={products} />
       </section>
     </StoreShell>

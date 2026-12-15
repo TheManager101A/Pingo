@@ -14,14 +14,14 @@ async function Content() {
   if (!signedIn) return <p className="text-lg"><T ar="سجّل دخولك عشان تحفظ منتجاتك المفضلة." en="Sign in to save your favourite products." /> <Link href="/account" className="font-bold text-brand underline"><T ar="تسجيل الدخول" en="Sign in" /></Link></p>;
   const products = await getProductsByIds(ids);
   if (!products.length) return <p className="text-lg text-muted"><T ar="قائمتك فاضية. اضغط على القلب بجنب أي منتج لإضافته." en="Your wishlist is empty. Tap the heart next to any product to add it." /></p>;
-  return <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{products.map((p) => <ProductCard key={p.id} product={p} />)}</div>;
+  return <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">{products.map((p) => <ProductCard key={p.id} product={p} />)}</div>;
 }
 
 export default function Page() {
   return (
     <StoreShell>
       <PageTitle crumbs={[{ label: "الرئيسية", en: "Home", href: "/" }, { label: "قائمة الأمنيات", en: "Wishlist" }]}><T ar="قائمة الأمنيات" en="Wishlist" /></PageTitle>
-      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
+      <section className="mx-auto max-w-none px-4 py-10 md:px-8 xl:px-14">
         <Suspense fallback={<div className="h-40" />}><Content /></Suspense>
       </section>
     </StoreShell>

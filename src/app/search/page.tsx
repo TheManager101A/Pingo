@@ -16,7 +16,7 @@ async function Results({ sp }: { sp: Promise<{ q?: string }> }) {
   return (
     <>
       <p className="mb-6 text-muted"><T ar={`${products.length} نتيجة لـ «${q}»`} en={`${products.length} results for “${q}”`} /></p>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
         {products.map((p) => <ProductCard key={p.id} product={p} />)}
       </div>
     </>
@@ -27,7 +27,7 @@ export default function SearchPage({ searchParams }: { searchParams: Promise<{ q
   return (
     <StoreShell>
       <PageTitle crumbs={[{ label: "الرئيسية", en: "Home", href: "/" }, { label: "بحث", en: "Search" }]}><T ar="بحث" en="Search" /></PageTitle>
-      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
+      <section className="mx-auto max-w-none px-4 py-10 md:px-8 xl:px-14">
         <SearchBox />
         <Suspense fallback={<div className="h-40" />}><Results sp={searchParams} /></Suspense>
       </section>

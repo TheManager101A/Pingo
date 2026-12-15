@@ -22,7 +22,7 @@ const iconBtn =
 export function TopBar() {
   return (
     <div className="bg-navy text-sm text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 md:px-8">
+      <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-3 px-4 py-1.5 md:px-8 xl:px-14">
         <div className="flex items-center">
           <a href="#" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center"><Facebook /></a>
           <a href="#" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center"><Instagram /></a>
@@ -37,7 +37,7 @@ export function TopBar() {
 export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-brand shadow-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-4 md:px-8">
+      <div className="mx-auto flex h-16 max-w-none items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-4 md:px-8 xl:px-14">
         <Logo />
         <nav aria-label="القائمة الرئيسية" className="hidden items-center gap-5 text-[15px] font-semibold text-white xl:flex">
           {MENU.map((m) => (
@@ -80,7 +80,7 @@ export function Footer() {
   const title = "text-[17px] font-bold";
   return (
     <footer className="bg-brand text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap gap-10 px-4 pb-7 pt-12 md:px-8">
+      <div className="mx-auto flex max-w-none flex-wrap gap-10 px-4 pb-7 pt-12 md:px-8 xl:px-14">
         <div className="flex min-w-[min(18rem,100%)] flex-[2] flex-col gap-3.5">
           <Logo rounded />
           <p dir="ltr" className="font-display text-xl font-semibold ltr:text-left rtl:text-right">Your Mood.. Your Shirt</p>

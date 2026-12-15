@@ -23,7 +23,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
 export function PageTitle({ children, crumbs }: { children: React.ReactNode; crumbs?: { label: string; en?: string; href?: string }[] }) {
   return (
     <div className="bg-mist">
-      <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
+      <div className="mx-auto max-w-none px-4 py-8 md:px-8 xl:px-14">
         {crumbs && (
           <nav aria-label="مسار التنقل" className="mb-2 flex flex-wrap gap-2 text-sm text-muted">
             {crumbs.map((c, i) => (
