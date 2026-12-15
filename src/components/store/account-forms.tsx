@@ -5,7 +5,7 @@ import { useT } from "@/lib/i18n";
 import { customerSignIn, customerSignUp, trackOrder, type AccState, type TrackState } from "@/app/account/actions";
 
 const field = "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none focus:border-brand";
-const btn = "rounded-full bg-orange px-8 py-3 text-lg font-bold text-ink hover:bg-orange-deep disabled:opacity-60";
+const btn = "btn btn-primary btn-lg";
 
 function Note({ s }: { s: AccState }) {
   if (s.error) return <p role="alert" className="rounded-xl bg-red-50 p-3 font-bold text-red-700">{s.error}</p>;

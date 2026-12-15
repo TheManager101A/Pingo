@@ -32,7 +32,7 @@ async function Content() {
       <p dir="ltr" className="text-start text-muted">{data.user.email}</p>
       {c?.phone && <p dir="ltr" className="text-start">{c.phone}</p>}
       <Link href="/wishlist" className="font-bold text-brand underline"><T ar="قائمة الأمنيات" en="Wishlist" /></Link>
-      <form action={customerSignOut}><button className="rounded-full border-2 border-navy px-6 py-2 font-bold text-navy"><T ar="تسجيل الخروج" en="Sign out" /></button></form>
+      <form action={customerSignOut}><button className="btn btn-secondary"><T ar="تسجيل الخروج" en="Sign out" /></button></form>
     </div>
     <section aria-labelledby="my-orders" className="flex flex-col gap-3">
       <h2 id="my-orders" className="font-display text-2xl font-extrabold text-navy"><T ar="طلباتي" en="My orders" /></h2>

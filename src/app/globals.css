@@ -124,3 +124,34 @@ button {
   #receipt, #receipt * { visibility: visible; }
   #receipt { position: absolute; inset: 0 auto auto 0; width: 80mm; }
 }
+
+/* Shared buttons: one shape, one size scale, one hover behaviour across store and admin. */
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full border-2 border-transparent px-7 py-2.5 text-center text-base font-bold leading-6 transition duration-150 hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+  }
+  .btn-primary {
+    @apply bg-orange text-ink shadow-sm hover:bg-orange-deep hover:shadow-md;
+  }
+  .btn-secondary {
+    @apply border-brand bg-transparent text-navy hover:bg-brand hover:text-white;
+  }
+  .btn-dark {
+    @apply bg-navy text-white hover:bg-brand-deep;
+  }
+  .btn-soft {
+    @apply bg-sky text-navy hover:bg-brand hover:text-white;
+  }
+  .btn-light {
+    @apply border-white bg-transparent text-white hover:bg-white hover:text-navy;
+  }
+  .btn-sm {
+    @apply px-4 py-1 text-sm leading-5;
+  }
+  .btn-lg {
+    @apply px-9 py-3.5 text-lg;
+  }
+  .btn-block {
+    @apply w-full;
+  }
+}

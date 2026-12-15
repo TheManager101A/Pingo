@@ -89,7 +89,7 @@ export function CartDrawer() {
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
             <Hanger className="h-16 w-20 text-sky" strokeWidth={4} />
             <p className="text-lg font-bold text-navy">{t("السلة فاضية", "Your cart is empty")}</p>
-            <Link href="/shop" onClick={() => cartStore.setOpen(false)} className="rounded-full bg-orange px-8 py-2.5 font-bold text-ink">
+            <Link href="/shop" onClick={() => cartStore.setOpen(false)} className="btn btn-primary">
               {t("تسوق الان", "Shop now")}
             </Link>
           </div>
@@ -101,7 +101,7 @@ export function CartDrawer() {
                 <span>{t("المجموع", "Subtotal")}</span>
                 <span className="text-navy">{money(subtotal)}</span>
               </div>
-              <Link href="/checkout" onClick={() => cartStore.setOpen(false)} className="rounded-full bg-orange py-3 text-center text-lg font-bold text-ink hover:bg-orange-deep">
+              <Link href="/checkout" onClick={() => cartStore.setOpen(false)} className="btn btn-primary btn-lg">
                 {t("إتمام الطلب", "Checkout")}
               </Link>
               <Link href="/cart" onClick={() => cartStore.setOpen(false)} className="text-center font-bold text-brand">

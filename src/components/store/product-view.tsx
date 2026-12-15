@@ -155,7 +155,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
               <span className="w-6 text-center font-bold">{qty}</span>
               <button aria-label={t("زيادة", "Increase")} onClick={() => setQty(Math.min(20, qty + 1))} className="h-8 w-8 text-xl font-bold">+</button>
             </div>
-            <button onClick={add} className="flex-1 rounded-full bg-orange px-8 py-3.5 text-lg font-bold text-ink transition hover:bg-orange-deep">
+            <button onClick={add} className="btn btn-primary btn-lg flex-1">
               {t("أضف إلى السلة", "Add to cart")}
             </button>
           </div>

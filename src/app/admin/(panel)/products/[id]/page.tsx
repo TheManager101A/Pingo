@@ -46,7 +46,7 @@ async function ProductEdit({ params }: { params: Promise<{ id: string }> }) {
                       <input name="sale_price" type="number" step="0.01" min="0" defaultValue={v.sale_price ?? ""} dir="ltr" className={input} aria-label="بعد الخصم" />
                       <input name="stock" type="number" step="1" min="0" defaultValue={v.stock} dir="ltr" className={input} aria-label="المخزون" />
                       <input name="barcode" defaultValue={v.barcode ?? ""} dir="ltr" placeholder="امسح الباركود" className="w-44 rounded-lg border-2 border-line px-2 py-1.5" aria-label="الباركود" />
-                      <button className="rounded-full bg-orange px-5 py-1.5 font-bold text-ink hover:bg-orange-deep">حفظ</button>
+                      <button className="btn btn-primary btn-sm">حفظ</button>
                     </form>
                   ) : (
                     <span className="px-3">{v.stock}</span>

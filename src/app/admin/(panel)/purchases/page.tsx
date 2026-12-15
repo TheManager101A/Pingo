@@ -24,7 +24,7 @@ export default function PurchasesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between"><h1 className="font-display text-4xl font-extrabold text-navy">المشتريات</h1>
-        <Link href="/admin/purchases/new" className="rounded-full bg-orange px-6 py-2.5 font-bold text-ink hover:bg-orange-deep">استلام بضاعة جديدة</Link></div>
+        <Link href="/admin/purchases/new" className="btn btn-primary">استلام بضاعة جديدة</Link></div>
       <Suspense fallback={<p>...</p>}><Content /></Suspense>
     </div>
   );

@@ -14,7 +14,7 @@ export function ActionForm({
       {children}
       {s.error && <p role="alert" className="rounded-xl bg-red-50 p-3 font-bold text-red-700">{s.error}</p>}
       {s.ok && <p role="status" className="rounded-xl bg-green-50 p-3 font-bold text-green-800">{s.ok}</p>}
-      <button disabled={pending} className="self-start rounded-full bg-orange px-7 py-2.5 font-bold text-ink hover:bg-orange-deep disabled:opacity-60">{pending ? "..." : label}</button>
+      <button disabled={pending} className="btn btn-primary self-start">{pending ? "..." : label}</button>
     </form>
   );
 }

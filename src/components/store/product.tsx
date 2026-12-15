@@ -67,7 +67,7 @@ export function ProductCard({
         {rich && (
           <Link
             href={product ? `/p/${product.slug}` : "#"}
-            className="mt-1 rounded-full border-2 border-brand py-2 text-center text-[15px] font-bold text-navy transition hover:bg-brand hover:text-white"
+            className="btn btn-secondary mt-1"
           >
             <T ar="اختر الخيارات" en="Select options" />
           </Link>

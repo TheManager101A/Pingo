@@ -22,7 +22,7 @@ export default async function ProductsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-4xl font-extrabold text-navy">المنتجات والمخزون</h1>
-        {staff.role === "owner" && <Link href="/admin/products/new" className="rounded-full bg-orange px-6 py-2.5 font-bold text-ink hover:bg-orange-deep">+ منتج جديد</Link>}
+        {staff.role === "owner" && <Link href="/admin/products/new" className="btn btn-primary">+ منتج جديد</Link>}
       </div>
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[640px]">
@@ -43,7 +43,7 @@ export default async function ProductsPage() {
                       <form action={setProductStatus}>
                         <input type="hidden" name="id" value={p.id} />
                         <input type="hidden" name="status" value={p.status === "published" ? "draft" : "published"} />
-                        <button className="rounded-full border-2 border-brand px-4 py-1 text-sm font-bold text-navy hover:bg-brand hover:text-white">
+                        <button className="btn btn-secondary btn-sm">
                           {p.status === "published" ? "إخفاء" : "نشر"}
                         </button>
                       </form>

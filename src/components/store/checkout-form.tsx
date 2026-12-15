@@ -22,7 +22,7 @@ export function CheckoutForm({ deliveryFee = 0 }: { deliveryFee?: number }) {
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
         <Hanger className="h-16 w-20 text-sky" strokeWidth={4} />
         <p className="text-xl font-bold text-navy">{t("السلة فاضية", "Your cart is empty")}</p>
-        <Link href="/shop" className="rounded-full bg-orange px-8 py-3 font-bold text-ink">{t("تسوق الان", "Shop now")}</Link>
+        <Link href="/shop" className="btn btn-primary">{t("تسوق الان", "Shop now")}</Link>
       </div>
     );
   }
@@ -74,7 +74,7 @@ export function CheckoutForm({ deliveryFee = 0 }: { deliveryFee?: number }) {
           <div className="flex justify-between"><dt>{t("الدفع", "Payment")}</dt><dd className="font-bold">{t("عند الاستلام", "Cash on delivery")}</dd></div>
         </dl>
         {state.error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 font-bold text-red-700">{state.error}</p>}
-        <button disabled={pending} className="mt-5 w-full rounded-full bg-orange py-3.5 text-lg font-bold text-ink transition hover:bg-orange-deep disabled:opacity-60">
+        <button disabled={pending} className="btn btn-primary btn-lg btn-block mt-5">
           {pending ? t("جاري الإرسال...", "Sending...") : t("تأكيد الطلب", "Place order")}
         </button>
       </aside>

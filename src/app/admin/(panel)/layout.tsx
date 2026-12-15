@@ -45,7 +45,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         <div className="mt-auto flex flex-col gap-2 border-t border-white/30 pt-4 text-sm">
           <span className="font-bold">{staff.fullName} · {ROLE_LABEL[staff.role]}</span>
           <span dir="ltr" className="text-start text-white">{staff.email}</span>
-          <form action={signOut}><button className="rounded-full border border-white/40 px-4 py-1.5 font-bold hover:bg-white/10">خروج</button></form>
+          <form action={signOut}><button className="btn btn-light btn-sm">خروج</button></form>
           <Link href="/" className="text-white underline">عرض المتجر</Link>
         </div>
       </aside>

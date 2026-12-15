@@ -16,7 +16,7 @@ export function OrderSuccess({ number }: { number: string | null }) {
       <h2 className="font-display text-3xl font-extrabold text-navy">{t("وصلنا طلبك", "We received your order")}</h2>
       {number && <p className="text-xl">{t("رقم الطلب", "Order number")}: <strong dir="ltr" className="text-navy">#{number}</strong></p>}
       <p className="leading-8 text-muted">{t("رح نتواصل معك على رقمك لتأكيد الطلب وتحديد رسوم التوصيل. الدفع عند الاستلام.", "We will contact you on your phone to confirm the order and the delivery fee. Cash on delivery.")}</p>
-      <Link href="/" className="mt-2 rounded-full bg-orange px-8 py-3 font-bold text-ink hover:bg-orange-deep">{t("متابعة التسوق", "Continue shopping")}</Link>
+      <Link href="/" className="btn btn-primary mt-2">{t("متابعة التسوق", "Continue shopping")}</Link>
     </div>
   );
 }

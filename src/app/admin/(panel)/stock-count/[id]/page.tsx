@@ -43,7 +43,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                     <form action={saveCountLine} className="flex gap-2 print:hidden">
                       <input type="hidden" name="count" value={c.id} /><input type="hidden" name="variant" value={r.variant_id} />
                       <input name="counted" type="number" min={0} defaultValue={r.counted ?? ""} dir="ltr" className="w-20 rounded-lg border-2 border-line px-2 py-1" aria-label="الكمية الفعلية" />
-                      <button className="rounded-full bg-sky px-4 font-bold text-navy">حفظ</button>
+                      <button className="btn btn-soft btn-sm">حفظ</button>
                     </form>
                   ) : r.counted}
                 </td>
@@ -56,7 +56,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {isOpen && (
         <Card title="إغلاق الجرد" className="print:hidden">
           <p className="mb-3">{diffs.length} صنف فيه فرق. عند الإغلاق بيتعدّل المخزون على الكمية الفعلية للأصناف اللي انجردت، ومش راجع.</p>
-          <form action={closeCount}><input type="hidden" name="count" value={c.id} /><button className="rounded-full bg-orange px-7 py-2.5 font-bold text-ink hover:bg-orange-deep">إغلاق الجرد وتعديل المخزون</button></form>
+          <form action={closeCount}><input type="hidden" name="count" value={c.id} /><button className="btn btn-primary">إغلاق الجرد وتعديل المخزون</button></form>
         </Card>
       )}
     </div>

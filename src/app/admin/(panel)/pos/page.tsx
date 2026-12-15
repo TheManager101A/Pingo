@@ -11,7 +11,7 @@ async function Content() {
     return (
       <div className="rounded-[20px] bg-white p-8 shadow-sm">
         <p className="text-lg font-bold">لازم تفتح الصندوق قبل البيع.</p>
-        <Link href="/admin/cash" className="mt-4 inline-block rounded-full bg-orange px-7 py-2.5 font-bold text-ink hover:bg-orange-deep">فتح الصندوق</Link>
+        <Link href="/admin/cash" className="btn btn-primary mt-4 inline-block">فتح الصندوق</Link>
       </div>
     );
   }

@@ -71,7 +71,7 @@ export default function ReportsPage({ searchParams }: { searchParams: Promise<{ 
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-4xl font-extrabold text-navy">التقارير</h1>
-        <form className="flex gap-2"><select name="days" className="rounded-xl border-2 border-line px-3 py-2"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option><option value="90">آخر 90 يوم</option></select><button className="rounded-full bg-navy px-5 font-bold text-white">عرض</button></form>
+        <form className="flex gap-2"><select name="days" className="rounded-xl border-2 border-line px-3 py-2"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option><option value="90">آخر 90 يوم</option></select><button className="btn btn-dark">عرض</button></form>
       </div>
       <Suspense fallback={<p>...</p>}><Content sp={searchParams} /></Suspense>
     </div>

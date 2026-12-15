@@ -43,7 +43,7 @@ export default function InvoicesPage({ searchParams }: { searchParams: Promise<{
       <form className="flex flex-wrap gap-3">
         <input name="q" placeholder="رقم الفاتورة" inputMode="numeric" className="rounded-xl border-2 border-line px-4 py-2" />
         <select name="channel" className="rounded-xl border-2 border-line px-4 py-2"><option value="">كل القنوات</option><option value="online">المتجر</option><option value="pos">نقطة البيع</option></select>
-        <button className="rounded-full bg-navy px-6 py-2 font-bold text-white">بحث</button>
+        <button className="btn btn-dark">بحث</button>
       </form>
       <Suspense fallback={<p>...</p>}><List sp={searchParams} /></Suspense>
     </div>

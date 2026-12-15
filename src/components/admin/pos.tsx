@@ -83,8 +83,8 @@ export function Pos() {
           <p className="mt-1 text-muted">الدفع: {receipt.payment === "cash" ? "نقدي" : "بطاقة"}</p>
         </div>
         <div className="flex gap-3 print:hidden">
-          <button onClick={() => window.print()} className="flex-1 rounded-full border-2 border-navy py-3 font-bold text-navy">طباعة</button>
-          <button onClick={() => setReceipt(null)} className="flex-1 rounded-full bg-orange py-3 font-bold text-ink hover:bg-orange-deep">بيع جديد</button>
+          <button onClick={() => window.print()} className="btn btn-secondary flex-1">طباعة</button>
+          <button onClick={() => setReceipt(null)} className="btn btn-primary flex-1">بيع جديد</button>
         </div>
       </div>
     );
@@ -105,7 +105,7 @@ export function Pos() {
             aria-label="باركود أو اسم المنتج"
             className="flex-1 rounded-2xl border-2 border-brand bg-white px-5 py-4 text-xl outline-none focus:border-orange"
           />
-          <button disabled={pending} className="rounded-2xl bg-brand px-6 font-bold text-white hover:bg-brand-deep disabled:opacity-60">بحث</button>
+          <button disabled={pending} className="btn btn-dark rounded-2xl px-8 text-lg">بحث</button>
         </form>
         {msg && <p role="status" className={`font-bold ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
         {results.length > 0 && (
@@ -161,7 +161,7 @@ export function Pos() {
           </label>
         )}
         {payment === "cash" && change !== null && change >= 0 && <p className="mt-2 flex justify-between text-lg"><span>الباقي للزبون</span><strong className="text-navy">{money(change)}</strong></p>}
-        <button disabled={!lines.length || pending} onClick={checkout} className="mt-5 w-full rounded-full bg-orange py-4 text-xl font-bold text-ink hover:bg-orange-deep disabled:opacity-50">
+        <button disabled={!lines.length || pending} onClick={checkout} className="btn btn-primary btn-lg btn-block mt-5">
           {pending ? "..." : "إتمام البيع"}
         </button>
       </aside>

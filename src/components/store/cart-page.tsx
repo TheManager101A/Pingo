@@ -13,7 +13,7 @@ export function CartPageContent() {
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
         <Hanger className="h-16 w-20 text-sky" strokeWidth={4} />
         <p className="text-xl font-bold text-navy">{t("السلة فاضية", "Your cart is empty")}</p>
-        <Link href="/shop" className="rounded-full bg-orange px-8 py-3 font-bold text-ink">{t("تسوق الان", "Shop now")}</Link>
+        <Link href="/shop" className="btn btn-primary">{t("تسوق الان", "Shop now")}</Link>
       </div>
     );
   }
@@ -26,7 +26,7 @@ export function CartPageContent() {
           <span className="text-navy">₪ {new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(subtotal)}</span>
         </div>
         <p className="mt-2 text-muted">{t("رسوم التوصيل بتتحدد عند تأكيد الطلب. الدفع عند الاستلام.", "Delivery fee is set when the order is confirmed. Cash on delivery.")}</p>
-        <Link href="/checkout" className="mt-5 block rounded-full bg-orange py-3.5 text-center text-lg font-bold text-ink hover:bg-orange-deep">
+        <Link href="/checkout" className="btn btn-primary btn-lg mt-5 block">
           {t("إتمام الطلب", "Checkout")}
         </Link>
       </aside>

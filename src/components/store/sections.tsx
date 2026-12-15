@@ -23,10 +23,10 @@ export function Hero({ banner }: { banner?: Banner }) {
             <T ar="تيشيرتات، قمصان نسخة اللاعبين وأطقم التدريبات. اختار مقاسك ولونك واطلب أونلاين." en="T-shirts, player-version shirts and training kits. Pick your size and colour and order online." />
           </p>
           <div className="flex flex-wrap gap-3.5">
-            <Link href="/shop" className="rounded-full bg-orange px-9 py-3 text-lg font-bold text-ink transition hover:bg-orange-deep">
+            <Link href="/shop" className="btn btn-primary btn-lg">
               <T ar="تسوق الان" en="Shop now" />
             </Link>
-            <Link href="/shop" className="rounded-full border-2 border-white px-8 py-2.5 text-lg font-bold text-white transition hover:bg-white hover:text-navy">
+            <Link href="/shop" className="btn btn-light btn-lg">
               <T ar="آخر المنتجات" en="Latest products" />
             </Link>
           </div>
@@ -107,7 +107,7 @@ export function PromoBanners({ banners = [] }: { banners?: Banner[] }) {
         <div key={p.href} className={`relative flex aspect-[4/3] items-end rounded-[20px] p-4 ${p.bg}`}>
           <div className="flex flex-col items-start gap-2.5 rounded-2xl bg-white px-5 py-3.5">
             <span className="text-xl font-extrabold text-navy"><T ar={p.title} en={p.en} /></span>
-            <Link href={p.href} className="rounded-full bg-orange px-6 py-2 font-bold text-ink transition hover:bg-orange-deep">
+            <Link href={p.href} className="btn btn-primary">
               <T ar="تسوق الان" en="Shop now" />
             </Link>
           </div>

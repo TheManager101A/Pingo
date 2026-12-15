@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { changePassword, createProduct, signIn, type FormState } from "@/app/admin/actions";
 
 const field = "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none focus:border-brand";
-const btn = "w-full rounded-full bg-orange py-3 text-lg font-bold text-ink transition hover:bg-orange-deep disabled:opacity-60";
+const btn = "btn btn-primary btn-lg btn-block";
 
 function Msg({ s }: { s: FormState }) {
   if (s.error) return <p role="alert" className="rounded-xl bg-red-50 p-3 font-bold text-red-700">{s.error}</p>;

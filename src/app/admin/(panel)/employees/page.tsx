@@ -34,8 +34,8 @@ async function Content() {
                   <td className={td}>{present.has(e.id) ? "حاضر الآن" : "-"}</td>
                   <td className={td}>
                     {e.active && (present.has(e.id)
-                      ? <form action={checkOut}><input type="hidden" name="id" value={e.id} /><button className="rounded-full bg-peach px-4 py-1 font-bold">تسجيل خروج</button></form>
-                      : <form action={checkIn}><input type="hidden" name="id" value={e.id} /><button className="rounded-full bg-sky px-4 py-1 font-bold text-navy">تسجيل حضور</button></form>)}
+                      ? <form action={checkOut}><input type="hidden" name="id" value={e.id} /><button className="btn btn-sm bg-peach text-ink hover:bg-orange">تسجيل خروج</button></form>
+                      : <form action={checkIn}><input type="hidden" name="id" value={e.id} /><button className="btn btn-soft btn-sm">تسجيل حضور</button></form>)}
                   </td>
                   <td className={td}><form action={toggleEmployee}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="active" value={String(!e.active)} /><button className="text-sm text-muted underline">{e.active ? "إيقاف" : "تفعيل"}</button></form></td>
                 </tr>

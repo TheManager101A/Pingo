@@ -41,7 +41,7 @@ export function PurchaseForm({ suppliers }: { suppliers: { id: string; name: str
         <Card title="إضافة صنف">
           <form onSubmit={search} className="flex gap-3">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="اسم المنتج أو الباركود" className={inputCls} />
-            <button className="rounded-full bg-navy px-6 font-bold text-white">بحث</button>
+            <button className="btn btn-dark">بحث</button>
           </form>
           {hits.length > 0 && (
             <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
@@ -77,7 +77,7 @@ export function PurchaseForm({ suppliers }: { suppliers: { id: string; name: str
           <label className="flex flex-col gap-1.5 font-bold">ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} /></label>
           <p className="text-xl font-extrabold">الإجمالي: {money(total)}</p>
           {msg && <p role="status" className={`rounded-xl p-3 font-bold ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
-          <button onClick={save} disabled={pending || !lines.length} className="rounded-full bg-orange py-3 font-bold text-ink hover:bg-orange-deep disabled:opacity-50">استلام وتحديث المخزون</button>
+          <button onClick={save} disabled={pending || !lines.length} className="btn btn-primary">استلام وتحديث المخزون</button>
         </div>
       </Card>
     </div>
