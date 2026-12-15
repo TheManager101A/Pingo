@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type AccState = { error?: string; ok?: string };
@@ -12,6 +13,11 @@ export async function customerSignIn(_p: AccState, fd: FormData): Promise<AccSta
     password: String(fd.get("password") ?? ""),
   });
   if (error) return { error: "الإيميل أو كلمة السر غير صحيحة" };
+  const staff = await getStaff();
+  if (staff) {
+    if (staff.mustChangePassword) redirect("/admin/change-password");
+    redirect(staff.role === "cashier" ? "/admin/pos" : "/admin");
+  }
   await db.rpc("ensure_customer");
   redirect("/account");
 }

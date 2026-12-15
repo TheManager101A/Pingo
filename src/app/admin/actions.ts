@@ -40,7 +40,8 @@ export async function changePassword(_p: FormState, fd: FormData): Promise<FormS
   const db = await createServerSupabase();
   const { error } = await db.auth.updateUser({ password });
   if (error) return { error: "ما قدرت أغيّر كلمة السر: " + error.message };
-  await db.rpc("mark_password_changed");
+  const { error: markErr } = await db.rpc("mark_password_changed");
+  if (markErr) return { error: "تغيّرت كلمة السر لكن ما انحفظت الحالة: " + markErr.message };
   redirect(staff.role === "cashier" ? "/admin/pos" : "/admin");
 }
 
