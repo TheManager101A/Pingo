@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_TILES } from "@/lib/store";
+import { CATEGORY_TILES } from "@/lib/catalog";
 import { Hanger, SectionTitle } from "./brand";
 
 export function Hero() {

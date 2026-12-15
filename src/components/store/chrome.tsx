@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { MENU } from "@/lib/store";
+import { MENU } from "@/lib/catalog";
 import { Logo } from "./brand";
+import { CartButton } from "./cart";
 
 const Facebook = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -35,7 +36,7 @@ export function TopBar() {
   );
 }
 
-export function Header({ cartCount = 0 }: { cartCount?: number }) {
+export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-brand shadow-sm">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
@@ -57,12 +58,7 @@ export function Header({ cartCount = 0 }: { cartCount?: number }) {
           <Link href="/wishlist" aria-label="قائمة الأمنيات" className={`${iconBtn} hidden sm:flex`}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" /></svg>
           </Link>
-          <Link href="/cart" aria-label="السلة" className={`${iconBtn} relative`}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 016 0v2" /></svg>
-            <span className="absolute start-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold text-ink">
-              {cartCount}
-            </span>
-          </Link>
+          <CartButton className={iconBtn} />
           <details className="group relative xl:hidden">
             <summary aria-label="القائمة" className={`${iconBtn} cursor-pointer list-none`}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>

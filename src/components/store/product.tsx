@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, type StoreProduct } from "@/lib/store";
+import { formatPrice, type StoreProduct } from "@/lib/catalog";
 import { Hanger, SectionTitle } from "./brand";
 
 function Placeholder({ ratio }: { ratio: string }) {

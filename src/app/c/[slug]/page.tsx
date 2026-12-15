@@ -1,0 +1,30 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ProductGrid } from "@/components/store/grid";
+import { PageTitle, StoreShell } from "@/components/store/shell";
+import { getCategory, getCategoryProducts } from "@/lib/store";
+
+async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const category = await getCategory(slug);
+  if (!category) notFound();
+  const products = await getCategoryProducts(category.id);
+  return (
+    <>
+      <PageTitle crumbs={[{ label: "الرئيسية", href: "/" }, { label: category.name }]}>{category.name}</PageTitle>
+      <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
+        <ProductGrid products={products} />
+      </section>
+    </>
+  );
+}
+
+export default function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <StoreShell>
+      <Suspense fallback={<div className="h-96" />}>
+        <CategoryContent params={params} />
+      </Suspense>
+    </StoreShell>
+  );
+}

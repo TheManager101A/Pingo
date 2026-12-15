@@ -1,38 +1,8 @@
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import type { Category, ProductDetail, StoreProduct } from "@/lib/catalog";
 
-export type Category = { id: string; slug: string; name: string };
-
-export type StoreProduct = {
-  id: string;
-  slug: string;
-  name: string;
-  price: number | null;
-  salePrice: number | null;
-  isNew: boolean;
-  image: string | null;
-};
-
-/** Menu and category tiles carried over from the current store (pingoo.ps). */
-export const MENU: { label: string; href: string }[] = [
-  { label: "آخر المنتجات", href: "/shop" },
-  { label: "تيشيرتات قطن", href: "/c/cotton-tshirts" },
-  { label: "Trendy", href: "/c/trendy" },
-  { label: "تيشيرتات 2026/27", href: "/c/tshirts-2026-27" },
-  { label: "تيشيرتات فورميلا", href: "/c/formula-tshirts" },
-  { label: "قمصان نسخة اللاعبين", href: "/c/player-version" },
-  { label: "أطقم التدريبات", href: "/c/training-kits" },
-];
-
-export const CATEGORY_TILES: { label: string; href: string }[] = [
-  MENU[1],
-  MENU[2],
-  MENU[4],
-  MENU[5],
-  MENU[6],
-];
-
-type Row = {
+type ListRow = {
   id: string;
   slug: string;
   name_ar: string;
@@ -40,6 +10,27 @@ type Row = {
   product_variants: { price: number; sale_price: number | null; active: boolean }[];
   product_images: { url: string; sort: number }[];
 };
+
+const LIST_SELECT =
+  "id, slug, name_ar, is_new, product_variants(price, sale_price, active), product_images(url, sort)";
+
+function toCard(p: ListRow): StoreProduct {
+  const variants = p.product_variants.filter((v) => v.active);
+  const prices = variants.map((v) => Number(v.sale_price ?? v.price));
+  const original = variants.map((v) => Number(v.price));
+  const price = prices.length ? Math.min(...prices) : null;
+  const base = original.length ? Math.min(...original) : null;
+  const images = [...p.product_images].sort((a, b) => a.sort - b.sort);
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name_ar,
+    price,
+    salePrice: price !== null && base !== null && price < base ? base : null,
+    isNew: p.is_new,
+    image: images[0]?.url ?? null,
+  };
+}
 
 /** Latest published products. Returns [] when the database is empty or unreachable. */
 export async function getLatestProducts(limit = 4): Promise<StoreProduct[]> {
@@ -49,33 +40,122 @@ export async function getLatestProducts(limit = 4): Promise<StoreProduct[]> {
   if (!db) return [];
   const { data, error } = await db
     .from("products")
-    .select(
-      "id, slug, name_ar, is_new, product_variants(price, sale_price, active), product_images(url, sort)",
-    )
+    .select(LIST_SELECT)
     .eq("status", "published")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error || !data) return [];
-  return (data as unknown as Row[]).map((p) => {
-    const variants = p.product_variants.filter((v) => v.active);
-    const prices = variants.map((v) => Number(v.sale_price ?? v.price));
-    const original = variants.map((v) => Number(v.price));
-    const price = prices.length ? Math.min(...prices) : null;
-    const base = original.length ? Math.min(...original) : null;
-    const images = [...p.product_images].sort((a, b) => a.sort - b.sort);
-    return {
-      id: p.id,
-      slug: p.slug,
-      name: p.name_ar,
-      price,
-      salePrice: price !== null && base !== null && price < base ? base : null,
-      isNew: p.is_new,
-      image: images[0]?.url ?? null,
-    };
-  });
+  return (data as unknown as ListRow[]).map(toCard);
 }
 
-export function formatPrice(value: number | null) {
-  if (value === null) return "—";
-  return `₪ ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value)}`;
+export async function getCategory(slug: string): Promise<Category | null> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return null;
+  const { data } = await db
+    .from("categories")
+    .select("id, slug, name_ar")
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
+  return data ? { id: data.id, slug: data.slug, name: data.name_ar } : null;
+}
+
+export async function getCategoryProducts(categoryId: string): Promise<StoreProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("products")
+    .select(LIST_SELECT)
+    .eq("status", "published")
+    .eq("category_id", categoryId)
+    .order("created_at", { ascending: false });
+  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+}
+
+export async function getProduct(slug: string): Promise<ProductDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return null;
+  const { data } = await db
+    .from("products")
+    .select(
+      "id, slug, name_ar, description_ar, is_new, categories(id, slug, name_ar), product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, color, sort)",
+    )
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (!data) return null;
+  const row = data as unknown as {
+    id: string;
+    slug: string;
+    name_ar: string;
+    description_ar: string | null;
+    is_new: boolean;
+    categories: { id: string; slug: string; name_ar: string } | null;
+    product_variants: {
+      id: string;
+      size: string | null;
+      color: string | null;
+      color_hex: string | null;
+      price: number;
+      sale_price: number | null;
+      stock: number;
+      active: boolean;
+    }[];
+    product_images: { url: string; color: string | null; sort: number }[];
+  };
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name_ar,
+    description: row.description_ar,
+    isNew: row.is_new,
+    category: row.categories
+      ? { id: row.categories.id, slug: row.categories.slug, name: row.categories.name_ar }
+      : null,
+    images: [...row.product_images]
+      .sort((a, b) => a.sort - b.sort)
+      .map((i) => ({ url: i.url, color: i.color })),
+    variants: row.product_variants
+      .filter((v) => v.active)
+      .map((v) => ({
+        id: v.id,
+        size: v.size,
+        color: v.color,
+        colorHex: v.color_hex,
+        price: Number(v.price),
+        salePrice: v.sale_price === null ? null : Number(v.sale_price),
+        stock: v.stock,
+      })),
+  };
+}
+
+export async function getRelatedProducts(categoryId: string | null, excludeId: string): Promise<StoreProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return [];
+  let q = db.from("products").select(LIST_SELECT).eq("status", "published").neq("id", excludeId).limit(4);
+  if (categoryId) q = q.eq("category_id", categoryId);
+  const { data } = await q;
+  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+}
+
+
+export async function getAllProducts(): Promise<StoreProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("products")
+    .select(LIST_SELECT)
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+  return ((data ?? []) as unknown as ListRow[]).map(toCard);
 }
