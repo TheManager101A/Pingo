@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { findVariants, receivePurchase, type VariantHit } from "@/app/admin/modules";
+import { createGoodsForPurchase, findVariants, receivePurchase, type VariantHit } from "@/app/admin/modules";
 import { Card, money, td, th } from "./bits";
 import { inputCls } from "./action-form";
+import { VariantRows } from "./variant-rows";
 
 type Line = VariantHit & { qty: number; unitCost: number };
 
-export function PurchaseForm({ suppliers }: { suppliers: { id: string; name: string }[] }) {
+export function PurchaseForm({ suppliers, categories, canCreate }: { suppliers: { id: string; name: string }[]; categories: { id: string; name_ar: string }[]; canCreate: boolean }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<VariantHit[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
@@ -15,6 +16,8 @@ export function PurchaseForm({ suppliers }: { suppliers: { id: string; name: str
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [adding, setAdding] = useState(false);
+  const [newMsg, setNewMsg] = useState<string | null>(null);
   const total = lines.reduce((n, l) => n + l.qty * l.unitCost, 0);
 
   function search(e: React.FormEvent) {
@@ -24,6 +27,18 @@ export function PurchaseForm({ suppliers }: { suppliers: { id: string; name: str
   function add(h: VariantHit) {
     setLines((p) => (p.some((l) => l.variantId === h.variantId) ? p : [...p, { ...h, qty: 1, unitCost: h.cost }]));
     setHits([]); setQ("");
+  }
+  function addNew(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    start(async () => {
+      const r = await createGoodsForPurchase(fd);
+      if (r.error) return setNewMsg(r.error);
+      setLines((p) => [...p, ...(r.lines ?? []).map((l) => ({ ...l, unitCost: l.cost }))]);
+      setMsg({ ok: true, text: r.ok ?? "" });
+      setNewMsg(null); setAdding(false);
+    });
   }
   function save() {
     if (lines.some((l) => !(l.qty > 0) || l.unitCost < 0 || Number.isNaN(l.unitCost))) return setMsg({ ok: false, text: "تأكد من الكميات والتكاليف" });
@@ -52,6 +67,28 @@ export function PurchaseForm({ suppliers }: { suppliers: { id: string; name: str
             </ul>
           )}
         </Card>
+        {canCreate && (
+          <Card title="بضاعة جديدة (مش موجودة بالنظام)">
+            {!adding ? (
+              <button type="button" onClick={() => setAdding(true)} className="btn btn-secondary">+ إضافة بضاعة جديدة للفاتورة</button>
+            ) : (
+              <form onSubmit={addNew} className="flex flex-col gap-4">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <label className="flex flex-col gap-1.5 font-bold md:col-span-2">اسم البضاعة (مثلاً: تيشيرت قطن)<input name="name" required className={inputCls} /></label>
+                  <label className="flex flex-col gap-1.5 font-bold">القسم<select name="category_id" className={inputCls}><option value="">بدون قسم</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}</select></label>
+                  <label className="flex flex-col gap-1.5 font-bold">تكلفة القطعة (₪)<input name="cost" type="number" min={0} step="0.01" required dir="ltr" className={inputCls} /></label>
+                  <label className="flex flex-col gap-1.5 font-bold">سعر البيع للزبون (₪)<input name="price" type="number" min={0} step="0.01" required dir="ltr" className={inputCls} /></label>
+                </div>
+                <div className="flex flex-col gap-2"><span className="font-bold">المقاسات والكمية والباركود</span><VariantRows withColor /></div>
+                {newMsg && <p role="alert" className="rounded-xl bg-red-50 p-3 font-bold text-red-700">{newMsg}</p>}
+                <div className="flex gap-3">
+                  <button disabled={pending} className="btn btn-primary">{pending ? "..." : "إضافة للفاتورة"}</button>
+                  <button type="button" onClick={() => { setAdding(false); setNewMsg(null); }} className="btn btn-secondary">إلغاء</button>
+                </div>
+              </form>
+            )}
+          </Card>
+        )}
         <Card title="الأصناف المستلمة" className="overflow-x-auto">
           <table className="w-full min-w-[520px]">
             <thead><tr><th className={th}>الصنف</th><th className={th}>الكمية</th><th className={th}>تكلفة الوحدة</th><th className={th}>المجموع</th><th className={th} /></tr></thead>

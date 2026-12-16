@@ -5,10 +5,13 @@ import { requireStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 async function Content() {
-  await requireStaff(["owner", "accountant"]);
+  const me = await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
-  const { data } = await db.from("suppliers").select("id, name").eq("active", true).order("name");
-  return <PurchaseForm suppliers={data ?? []} />;
+  const [{ data }, { data: cats }] = await Promise.all([
+    db.from("suppliers").select("id, name").eq("active", true).order("name"),
+    db.from("categories").select("id, name_ar").order("sort"),
+  ]);
+  return <PurchaseForm suppliers={data ?? []} categories={cats ?? []} canCreate={me.role === "owner"} />;
 }
 export default function NewPurchasePage() {
   return (

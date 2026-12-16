@@ -49,6 +49,38 @@ export async function addSupplier(_p: FS, fd: FormData): Promise<FS> {
   return { ok: "تمت إضافة المورد" };
 }
 
+export type NewGoodsLine = { variantId: string; name: string; size: string | null; color: string | null; stock: number; cost: number; qty: number };
+/** Brand-new goods on a purchase invoice: creates the product (draft) with its sizes at stock 0; the stock is added when the invoice is received. */
+export async function createGoodsForPurchase(fd: FormData): Promise<FS & { lines?: NewGoodsLine[] }> {
+  await guard(["owner"]);
+  const name = str(fd, "name");
+  const price = num(fd, "price"), cost = num(fd, "cost") || 0;
+  if (!name) return { error: "اكتب اسم البضاعة" };
+  if (!(price > 0)) return { error: "اكتب سعر البيع" };
+  if (!(cost >= 0)) return { error: "التكلفة غير صحيحة" };
+  const parsed = parseVariantRows(fd);
+  if (parsed.error) return { error: parsed.error };
+  if (parsed.rows.some((r) => r.qty < 1)) return { error: "اكتب كمية أكبر من صفر لكل مقاس، أو احذف السطر" };
+  const db = await createServerSupabase();
+  const { data: product, error } = await db.from("products")
+    .insert({ name_ar: name, slug: `p-${randomUUID().slice(0, 8)}`, category_id: str(fd, "category_id") || null, status: "draft", is_new: true })
+    .select("id").single();
+  if (error || !product) return fail(error);
+  const { data: made, error: vErr } = await db.from("product_variants").insert(
+    parsed.rows.map((r) => ({ product_id: product.id, size: r.size, color: r.color, barcode: r.barcode, price, cost_avg: cost, stock: 0 })),
+  ).select("id, size, color");
+  if (vErr || !made) {
+    await db.from("products").delete().eq("id", product.id);
+    return fail(vErr, { product_variants_barcode_key: "أحد الباركودات مستخدم لصنف ثاني" });
+  }
+  const qtyBy = new Map(parsed.rows.map((r) => [`${r.size}|${r.color ?? ""}`, r.qty]));
+  revalidatePath("/admin/products");
+  return {
+    ok: "انضافت البضاعة للفاتورة. المنتج محفوظ كمسودة، انشره من المنتجات بعد ما تضيف الصور.",
+    lines: made.map((v) => ({ variantId: v.id, name, size: v.size, color: v.color, stock: 0, cost, qty: qtyBy.get(`${v.size}|${v.color ?? ""}`) ?? 1 })),
+  };
+}
+
 export async function receivePurchase(supplier: string | null, note: string, items: { variantId: string; qty: number; cost: number }[]): Promise<FS & { number?: number }> {
   await guard(MANAGERS);
   if (!items.length) return { error: "أضف صنف واحد على الأقل" };
