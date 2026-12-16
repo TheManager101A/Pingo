@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Keeps the staff session fresh and sends anonymous visitors of /admin to the login page. */
+/** Keeps the staff session fresh and sends anonymous visitors of /admin to the account sign-in page. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
@@ -19,9 +19,8 @@ export async function proxy(request: NextRequest) {
     },
   );
   const { data } = await supabase.auth.getClaims();
-  const path = request.nextUrl.pathname;
-  if (!data?.claims && path !== "/admin/login") {
-    return NextResponse.redirect(new URL("/admin/login", request.url));
+  if (!data?.claims) {
+    return NextResponse.redirect(new URL("/account", request.url));
   }
   return response;
 }
