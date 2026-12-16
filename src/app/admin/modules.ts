@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getStaff, type Role } from "@/lib/auth";
+import { localToISO } from "@/lib/tz";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type FS = { error?: string; ok?: string };
@@ -147,22 +148,66 @@ export async function checkOut(fd: FormData) {
   await db.from("attendance").update({ check_out: new Date().toISOString() }).eq("employee_id", str(fd, "id")).is("check_out", null);
   revalidatePath("/admin/attendance");
 }
-export async function addShift(_p: FS, fd: FormData): Promise<FS> {
+export async function updateEmployee(_p: FS, fd: FormData): Promise<FS> {
   await guard(MANAGERS);
-  const start = str(fd, "start"), end = str(fd, "end");
-  if (!str(fd, "employee") || !str(fd, "date") || !start || !end) return { error: "عبّي كل الحقول" };
-  if (end <= start) return { error: "وقت النهاية لازم يكون بعد البداية" };
+  if (!str(fd, "name")) return { error: "اكتب اسم الموظف" };
+  const hourly = num(fd, "hourly"), salary = num(fd, "salary");
+  if (!(hourly >= 0) || !(salary >= 0)) return { error: "الأجر والراتب لازم يكونوا أرقام صحيحة" };
   const db = await createServerSupabase();
-  const { error } = await db.from("shifts").insert({ employee_id: str(fd, "employee"), work_date: str(fd, "date"), start_time: start, end_time: end });
-  if (error) return fail(error, { duplicate: "هذا الشيفت مضاف مسبقاً" });
-  revalidatePath("/admin/shifts");
-  return { ok: "تمت إضافة الشيفت" };
+  const { error } = await db.from("employees").update({
+    full_name: str(fd, "name"), phone: str(fd, "phone") || null, job_title: str(fd, "title") || null,
+    hourly_rate: hourly, monthly_salary: salary, active: str(fd, "active") === "true",
+  }).eq("id", str(fd, "id"));
+  if (error) return fail(error);
+  revalidatePath("/admin/employees", "layout");
+  return { ok: "تم حفظ بيانات الموظف" };
 }
-export async function deleteShift(fd: FormData) {
+function parseTimes(fd: FormData): { in?: string; out?: string | null; error?: string } {
+  const i = localToISO(str(fd, "check_in"));
+  if (!i) return { error: "اكتب وقت الحضور" };
+  const outRaw = str(fd, "check_out");
+  const o = outRaw ? localToISO(outRaw) : null;
+  if (outRaw && !o) return { error: "وقت الخروج غير صحيح" };
+  if (o && +new Date(o) <= +new Date(i)) return { error: "وقت الخروج لازم يكون بعد الحضور" };
+  if (o && +new Date(o) - +new Date(i) > 24 * 36e5) return { error: "الدوام الواحد ما بزيد عن 24 ساعة" };
+  return { in: i, out: o };
+}
+export async function addAttendance(_p: FS, fd: FormData): Promise<FS> {
+  await guard(MANAGERS);
+  const t = parseTimes(fd);
+  if (t.error) return { error: t.error };
+  const db = await createServerSupabase();
+  const { error } = await db.from("attendance").insert({ employee_id: str(fd, "employee"), check_in: t.in, check_out: t.out, note: str(fd, "note") || null });
+  if (error) return fail(error);
+  revalidatePath("/admin/employees", "layout");
+  return { ok: "تمت إضافة الدوام" };
+}
+export async function updateAttendance(_p: FS, fd: FormData): Promise<FS> {
+  await guard(MANAGERS);
+  const t = parseTimes(fd);
+  if (t.error) return { error: t.error };
+  const db = await createServerSupabase();
+  const { error } = await db.from("attendance").update({ check_in: t.in, check_out: t.out, note: str(fd, "note") || null }).eq("id", str(fd, "id"));
+  if (error) return fail(error);
+  revalidatePath("/admin/employees", "layout");
+  return { ok: "تم تعديل الدوام" };
+}
+export async function deleteAttendance(fd: FormData) {
   await guard(MANAGERS);
   const db = await createServerSupabase();
-  await db.from("shifts").delete().eq("id", str(fd, "id"));
-  revalidatePath("/admin/shifts");
+  await db.from("attendance").delete().eq("id", str(fd, "id"));
+  revalidatePath("/admin/employees", "layout");
+}
+export async function updateSupplier(_p: FS, fd: FormData): Promise<FS> {
+  await guard(MANAGERS);
+  if (!str(fd, "name")) return { error: "اكتب اسم المورد" };
+  const db = await createServerSupabase();
+  const { error } = await db.from("suppliers").update({
+    name: str(fd, "name"), phone: str(fd, "phone") || null, notes: str(fd, "notes") || null, active: str(fd, "active") === "true",
+  }).eq("id", str(fd, "id"));
+  if (error) return fail(error);
+  revalidatePath("/admin/suppliers", "layout");
+  return { ok: "تم حفظ بيانات المورد" };
 }
 
 /* ---------- settings, categories, banners (owner) ---------- */

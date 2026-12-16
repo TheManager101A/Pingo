@@ -30,7 +30,6 @@ export function Hanger({
 /** Logo crop: the source image is a blue square, so we show its centered wordmark band. */
 export function Logo({ size = "md", rounded = false, href = "/" }: { size?: "md" | "sm"; rounded?: boolean; href?: string }) {
   const w = size === "md" ? 168 : 132;
-  const h = size === "md" ? 56 : 44;
   const dim = size === "md" ? "h-11 w-[132px] sm:h-14 sm:w-[168px]" : "h-11 w-[132px]";
   return (
     <Link

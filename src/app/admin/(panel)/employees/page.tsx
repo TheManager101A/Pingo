@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { addEmployee, checkIn, checkOut, toggleEmployee } from "@/app/admin/modules";
 import { ActionForm, Field, inputCls } from "@/components/admin/action-form";
@@ -37,7 +38,7 @@ async function Content() {
                       ? <form action={checkOut}><input type="hidden" name="id" value={e.id} /><button className="btn btn-sm bg-peach text-ink hover:bg-orange">تسجيل خروج</button></form>
                       : <form action={checkIn}><input type="hidden" name="id" value={e.id} /><button className="btn btn-soft btn-sm">تسجيل حضور</button></form>)}
                   </td>
-                  <td className={td}><form action={toggleEmployee}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="active" value={String(!e.active)} /><button className="text-sm text-muted underline">{e.active ? "إيقاف" : "تفعيل"}</button></form></td>
+                  <td className={td}><div className="flex items-center gap-4"><Link href={`/admin/employees/${e.id}`} className="btn btn-secondary btn-sm">تعديل</Link><form action={toggleEmployee}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="active" value={String(!e.active)} /><button className="text-sm text-muted underline">{e.active ? "إيقاف" : "تفعيل"}</button></form></div></td>
                 </tr>
               );
             })}
