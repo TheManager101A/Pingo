@@ -1,7 +1,9 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { parseVariantRows } from "@/lib/variant-rows";
 import { getStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -88,26 +90,29 @@ export async function createProduct(_p: FormState, fd: FormData): Promise<FormSt
   const category = String(fd.get("category_id") ?? "");
   const price = Number(fd.get("price"));
   const saleRaw = String(fd.get("sale_price") ?? "").trim();
-  const sizes = String(fd.get("sizes") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  const stock = Number(fd.get("stock") ?? 0);
   const images = String(fd.get("images") ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
   if (!name) return { error: "اكتب اسم المنتج" };
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { error: "الرابط (slug) بالإنجليزي وأرقام وشرطات فقط" };
+  if (slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { error: "الرابط (slug) بالإنجليزي وأرقام وشرطات فقط" };
   if (!(price > 0)) return { error: "اكتب السعر" };
-  if (!sizes.length) return { error: "اكتب مقاس واحد على الأقل" };
+  const parsed = parseVariantRows(fd);
+  if (parsed.error) return { error: parsed.error };
   if (images.some((u) => !/^https:\/\//.test(u))) return { error: "روابط الصور لازم تبدأ بـ https://" };
 
   const db = await createServerSupabase();
   const { data: product, error } = await db
     .from("products")
-    .insert({ name_ar: name, slug, category_id: category || null, description_ar: String(fd.get("description") ?? "") || null, status: "draft", is_new: fd.get("is_new") === "on" })
+    .insert({ name_ar: name, slug: slug || `p-${randomUUID().slice(0, 8)}`, category_id: category || null, description_ar: String(fd.get("description") ?? "") || null, status: "draft", is_new: fd.get("is_new") === "on" })
     .select("id")
     .single();
   if (error || !product) return { error: error?.code === "23505" ? "هذا الرابط مستخدم لمنتج آخر" : "ما قدرت أحفظ المنتج" };
 
-  await db.from("product_variants").insert(
-    sizes.map((size) => ({ product_id: product.id, size, price, sale_price: saleRaw ? Number(saleRaw) : null, stock: Number.isInteger(stock) && stock >= 0 ? stock : 0 })),
+  const { error: vErr } = await db.from("product_variants").insert(
+    parsed.rows.map((r) => ({ product_id: product.id, size: r.size, color: r.color, barcode: r.barcode, price, sale_price: saleRaw ? Number(saleRaw) : null, stock: r.qty })),
   );
+  if (vErr) {
+    await db.from("products").delete().eq("id", product.id);
+    return { error: vErr?.code === "23505" ? "أحد الباركودات مستخدم لصنف ثاني" : "ما قدرت أحفظ المقاسات" };
+  }
   if (images.length) await db.from("product_images").insert(images.map((url, sort) => ({ product_id: product.id, url, sort })));
   revalidatePath("/admin/products");
   redirect(`/admin/products/${product.id}`);

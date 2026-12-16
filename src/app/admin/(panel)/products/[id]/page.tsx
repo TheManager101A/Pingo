@@ -1,3 +1,4 @@
+import { VariantRows } from "@/components/admin/variant-rows";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -68,14 +69,14 @@ async function ProductEdit({ params }: { params: Promise<{ id: string }> }) {
               <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="is_new" defaultChecked={p.is_new} /> علّمه كمنتج جديد</label>
             </ActionForm>
           </Card>
-          <Card title="إضافة مقاسات / لون">
-            <ActionForm action={addVariants} label="إضافة" className="grid gap-3 md:grid-cols-2">
+          <Card title="إضافة مقاسات جديدة (بضاعة وصلت)">
+            <ActionForm action={addVariants} label="إضافة المقاسات" className="flex flex-col gap-4">
               <input type="hidden" name="id" value={p.id} />
-              <Field label="المقاسات (مفصولة بفاصلة)"><input name="sizes" required dir="ltr" placeholder="M, L, XL" className={inputCls} /></Field>
-              <Field label="اللون"><input name="color" className={inputCls} /></Field>
-              <Field label="رمز اللون (#hex)"><input name="hex" dir="ltr" placeholder="#000000" className={inputCls} /></Field>
-              <Field label="السعر"><input name="price" type="number" step="0.01" min={0} required dir="ltr" className={inputCls} /></Field>
-              <Field label="بعد الخصم (اختياري)"><input name="sale" type="number" step="0.01" min={0} dir="ltr" className={inputCls} /></Field>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="السعر"><input name="price" type="number" step="0.01" min={0} required dir="ltr" defaultValue={variants[0]?.price ?? ""} className={inputCls} /></Field>
+                <Field label="بعد الخصم (اختياري)"><input name="sale" type="number" step="0.01" min={0} dir="ltr" className={inputCls} /></Field>
+              </div>
+              <VariantRows withColor initial={[""]} />
             </ActionForm>
           </Card>
           <Card title="الصور">

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getStaff, type Role } from "@/lib/auth";
 import { localToISO } from "@/lib/tz";
+import { parseVariantRows } from "@/lib/variant-rows";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type FS = { error?: string; ok?: string };
@@ -310,18 +311,18 @@ export async function deleteImage(fd: FormData) {
 }
 export async function addVariants(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
-  const sizes = str(fd, "sizes").split(",").map((s) => s.trim()).filter(Boolean);
-  const color = str(fd, "color");
   const price = num(fd, "price");
-  if (!sizes.length || !(price > 0)) return { error: "اكتب المقاسات والسعر" };
+  if (!(price > 0)) return { error: "اكتب السعر" };
+  const parsed = parseVariantRows(fd);
+  if (parsed.error) return { error: parsed.error };
   const db = await createServerSupabase();
-  const { error } = await db.from("product_variants").insert(sizes.map((size) => ({
-    product_id: str(fd, "id"), size, color: color || null, color_hex: str(fd, "hex") || null, price,
-    sale_price: str(fd, "sale") ? num(fd, "sale") : null, stock: 0,
+  const { error } = await db.from("product_variants").insert(parsed.rows.map((r) => ({
+    product_id: str(fd, "id"), size: r.size, color: r.color, barcode: r.barcode, price,
+    sale_price: str(fd, "sale") ? num(fd, "sale") : null, stock: r.qty,
   })));
-  if (error) return fail(error);
+  if (error) return fail(error, { product_variants_barcode_key: "أحد الباركودات مستخدم لصنف ثاني", duplicate: "هذا المقاس/اللون مضاف مسبقاً" });
   revalidatePath(`/admin/products/${str(fd, "id")}`);
-  return { ok: "تمت إضافة الأصناف" };
+  return { ok: "تمت إضافة المقاسات والكميات" };
 }
 
 /* ---------- staff accounts (owner) ---------- */

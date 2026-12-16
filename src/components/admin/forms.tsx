@@ -1,5 +1,6 @@
 "use client";
 
+import { VariantRows } from "@/components/admin/variant-rows";
 import { useActionState } from "react";
 import { changePassword, createProduct, signIn, type FormState } from "@/app/admin/actions";
 
@@ -51,8 +52,8 @@ export function NewProductForm({ categories }: { categories: { id: string; name_
       <label className="flex flex-col gap-1.5 font-bold md:col-span-2">اسم المنتج
         <input name="name_ar" required className={field} />
       </label>
-      <label className="flex flex-col gap-1.5 font-bold">الرابط (إنجليزي)
-        <input name="slug" required dir="ltr" placeholder="adidas-jacket" className={`${field} text-end`} />
+      <label className="flex flex-col gap-1.5 font-bold">الرابط بالإنجليزي (اختياري)
+        <input name="slug" dir="ltr" placeholder="adidas-jacket" className={`${field} text-end`} />
       </label>
       <label className="flex flex-col gap-1.5 font-bold">القسم
         <select name="category_id" className={field}>
@@ -66,12 +67,10 @@ export function NewProductForm({ categories }: { categories: { id: string; name_
       <label className="flex flex-col gap-1.5 font-bold">سعر بعد الخصم (اختياري)
         <input name="sale_price" type="number" step="0.01" min="0" dir="ltr" className={`${field} text-end`} />
       </label>
-      <label className="flex flex-col gap-1.5 font-bold">المقاسات (مفصولة بفاصلة)
-        <input name="sizes" required dir="ltr" defaultValue="M, L, XL, XXL" className={`${field} text-end`} />
-      </label>
-      <label className="flex flex-col gap-1.5 font-bold">المخزون لكل مقاس
-        <input name="stock" type="number" min="0" step="1" defaultValue="0" dir="ltr" className={`${field} text-end`} />
-      </label>
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <span className="font-bold">المقاسات المتوفرة والكمية والباركود</span>
+        <VariantRows withColor />
+      </div>
       <label className="flex flex-col gap-1.5 font-bold md:col-span-2">روابط الصور (رابط بكل سطر)
         <textarea name="images" rows={3} dir="ltr" placeholder="https://..." className={field} />
       </label>
