@@ -55,8 +55,8 @@ export function NewProductForm({ categories }: { categories: { id: string; name_
         <span className="font-bold">المقاسات المتوفرة والكمية والباركود</span>
         <VariantRows withColor />
       </div>
-      <label className="flex flex-col gap-1.5 font-bold md:col-span-2">روابط الصور (رابط بكل سطر)
-        <textarea name="images" rows={3} dir="ltr" placeholder="https://..." className={field} />
+      <label className="flex flex-col gap-1.5 font-bold md:col-span-2">صور المنتج (تقدر تختار أكثر من صورة، JPG/PNG/WEBP حتى 4MB للصورة)
+        <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp" className={field} />
       </label>
       <label className="flex flex-col gap-1.5 font-bold md:col-span-2">الوصف (اختياري)
         <textarea name="description" rows={2} className={field} />

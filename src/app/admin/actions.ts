@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { filesOf, imageError, storeImage } from "@/lib/upload";
 import { parseVariantRows } from "@/lib/variant-rows";
 import { getStaff } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -75,13 +76,13 @@ export async function createProduct(_p: FormState, fd: FormData): Promise<FormSt
   const category = String(fd.get("category_id") ?? "");
   const price = Number(fd.get("price"));
   const saleRaw = String(fd.get("sale_price") ?? "").trim();
-  const images = String(fd.get("images") ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const files = filesOf(fd, "images");
   if (!name) return { error: "اكتب اسم المنتج" };
   if (slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { error: "الرابط (slug) بالإنجليزي وأرقام وشرطات فقط" };
   if (!(price > 0)) return { error: "اكتب السعر" };
   const parsed = parseVariantRows(fd);
   if (parsed.error) return { error: parsed.error };
-  if (images.some((u) => !/^https:\/\//.test(u))) return { error: "روابط الصور لازم تبدأ بـ https://" };
+  for (const f of files) { const bad = imageError(f); if (bad) return { error: bad }; }
 
   const db = await createServerSupabase();
   const { data: product, error } = await db
@@ -98,7 +99,9 @@ export async function createProduct(_p: FormState, fd: FormData): Promise<FormSt
     await db.from("products").delete().eq("id", product.id);
     return { error: vErr?.code === "23505" ? "أحد الباركودات مستخدم لصنف ثاني" : "ما قدرت أحفظ المقاسات" };
   }
-  if (images.length) await db.from("product_images").insert(images.map((url, sort) => ({ product_id: product.id, url, sort })));
+  const urls: string[] = [];
+  for (const f of files) { const up = await storeImage(db, f, product.id); if (up.url) urls.push(up.url); }
+  if (urls.length) await db.from("product_images").insert(urls.map((url, sort) => ({ product_id: product.id, url, sort })));
   revalidatePath("/admin/products");
   redirect(`/admin/products/${product.id}`);
 }

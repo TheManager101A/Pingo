@@ -29,8 +29,8 @@ async function Content() {
         <ActionForm action={saveBanner} label="إضافة">
           <Field label="الموقع"><select name="placement" className={inputCls}><option value="hero">رئيسي (أعلى الصفحة)</option><option value="promo">ترويجي</option></select></Field>
           <Field label="العنوان"><input name="title" className={inputCls} /></Field>
-          <Field label="رابط الصورة (https)"><input name="image_url" required dir="ltr" className={inputCls} /></Field>
-          <Field label="رابط الوجهة"><input name="link" dir="ltr" placeholder="/c/trendy" className={inputCls} /></Field>
+          <Field label="صورة البانر (JPG/PNG/WEBP حتى 4MB)"><input name="file" type="file" accept="image/jpeg,image/png,image/webp" required className={inputCls} /></Field>
+          <Field label="رابط الوجهة (اختياري)"><input name="link" dir="ltr" placeholder="/c/trendy" className={inputCls} /></Field>
           <Field label="الترتيب"><input name="sort" type="number" defaultValue={0} dir="ltr" className={inputCls} /></Field>
         </ActionForm>
       </Card>

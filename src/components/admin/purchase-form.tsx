@@ -79,6 +79,7 @@ export function PurchaseForm({ suppliers, categories, canCreate }: { suppliers: 
                   <label className="flex flex-col gap-1.5 font-bold">تكلفة القطعة (₪)<input name="cost" type="number" min={0} step="0.01" required dir="ltr" className={inputCls} /></label>
                   <label className="flex flex-col gap-1.5 font-bold">سعر البيع للزبون (₪)<input name="price" type="number" min={0} step="0.01" required dir="ltr" className={inputCls} /></label>
                 </div>
+                <label className="flex flex-col gap-1.5 font-bold">صورة البضاعة (اختياري)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" className={inputCls} /></label>
                 <div className="flex flex-col gap-2"><span className="font-bold">المقاسات والكمية والباركود</span><VariantRows withColor /></div>
                 {newMsg && <p role="alert" className="rounded-xl bg-red-50 p-3 font-bold text-red-700">{newMsg}</p>}
                 <div className="flex gap-3">

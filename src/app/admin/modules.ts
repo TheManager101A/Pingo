@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getStaff, type Role } from "@/lib/auth";
 import { localToISO } from "@/lib/tz";
+import { imageError, storeImage } from "@/lib/upload";
 import { parseVariantRows } from "@/lib/variant-rows";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -72,6 +73,11 @@ export async function createGoodsForPurchase(fd: FormData): Promise<FS & { lines
   if (vErr || !made) {
     await db.from("products").delete().eq("id", product.id);
     return fail(vErr, { product_variants_barcode_key: "أحد الباركودات مستخدم لصنف ثاني" });
+  }
+  const img = fd.get("image");
+  if (img instanceof File && img.size > 0 && !imageError(img)) {
+    const up = await storeImage(db, img, product.id);
+    if (up.url) await db.from("product_images").insert({ product_id: product.id, url: up.url, sort: 0 });
   }
   const qtyBy = new Map(parsed.rows.map((r) => [`${r.size}|${r.color ?? ""}`, r.qty]));
   revalidatePath("/admin/products");
@@ -279,10 +285,13 @@ export async function toggleCategory(fd: FormData) {
 }
 export async function saveBanner(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
-  const img = str(fd, "image_url");
-  if (!/^https:\/\//.test(img)) return { error: "رابط الصورة لازم يبدأ بـ https://" };
+  const file = fd.get("file");
+  const bad = imageError(file);
+  if (bad) return { error: bad };
   const db = await createServerSupabase();
-  const { error } = await db.from("banners").insert({ placement: str(fd, "placement") === "promo" ? "promo" : "hero", title_ar: str(fd, "title") || null, link_url: str(fd, "link") || null, image_url: img, sort: Math.floor(num(fd, "sort")) || 0 });
+  const up = await storeImage(db, file as File, "banners");
+  if (!up.url) return { error: up.error };
+  const { error } = await db.from("banners").insert({ placement: str(fd, "placement") === "promo" ? "promo" : "hero", title_ar: str(fd, "title") || null, link_url: str(fd, "link") || null, image_url: up.url, sort: Math.floor(num(fd, "sort")) || 0 });
   if (error) return fail(error);
   revalidatePath("/admin/banners");
   revalidatePath("/");
@@ -291,7 +300,12 @@ export async function saveBanner(_p: FS, fd: FormData): Promise<FS> {
 export async function toggleBanner(fd: FormData) {
   await guard(["owner"]);
   const db = await createServerSupabase();
-  if (str(fd, "delete") === "1") await db.from("banners").delete().eq("id", str(fd, "id"));
+  if (str(fd, "delete") === "1") {
+    const { data: b } = await db.from("banners").select("image_url").eq("id", str(fd, "id")).maybeSingle();
+    const marker = "/object/public/products/";
+    if (b?.image_url?.includes(marker)) await db.storage.from("products").remove([decodeURIComponent(b.image_url.split(marker)[1])]);
+    await db.from("banners").delete().eq("id", str(fd, "id"));
+  }
   else await db.from("banners").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
   revalidatePath("/admin/banners");
   revalidatePath("/");
@@ -315,17 +329,13 @@ export async function uploadImage(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
   const id = str(fd, "id");
   const file = fd.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "اختر صورة" };
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return { error: "الصيغ المسموحة: JPG أو PNG أو WEBP" };
-  if (file.size > 5 * 1024 * 1024) return { error: "حجم الصورة أكبر من 5MB" };
+  const bad = imageError(file);
+  if (bad) return { error: bad };
   const db = await createServerSupabase();
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `${id}/${randomUUID()}.${ext}`;
-  const up = await db.storage.from("products").upload(path, file, { contentType: file.type });
-  if (up.error) return fail(up.error);
-  const { data: pub } = db.storage.from("products").getPublicUrl(path);
+  const up = await storeImage(db, file as File, id);
+  if (!up.url) return { error: up.error };
   const { count } = await db.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", id);
-  const { error } = await db.from("product_images").insert({ product_id: id, url: pub.publicUrl, sort: count ?? 0, color: str(fd, "color") || null });
+  const { error } = await db.from("product_images").insert({ product_id: id, url: up.url, sort: count ?? 0, color: str(fd, "color") || null });
   if (error) return fail(error);
   revalidatePath(`/admin/products/${id}`);
   revalidatePath("/", "layout");

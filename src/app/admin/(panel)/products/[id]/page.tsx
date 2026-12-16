@@ -90,7 +90,7 @@ async function ProductEdit({ params }: { params: Promise<{ id: string }> }) {
             </div>
             <ActionForm action={uploadImage} label="رفع صورة">
               <input type="hidden" name="id" value={p.id} />
-              <Field label="الصورة (JPG/PNG/WEBP حتى 5MB)"><input name="file" type="file" accept="image/jpeg,image/png,image/webp" required className={inputCls} /></Field>
+              <Field label="الصورة (JPG/PNG/WEBP حتى 4MB)"><input name="file" type="file" accept="image/jpeg,image/png,image/webp" required className={inputCls} /></Field>
               <Field label="اللون (اختياري)"><input name="color" className={inputCls} /></Field>
             </ActionForm>
           </Card>
