@@ -88,30 +88,47 @@ const PROMOS = [
   { title: "أطقم التدريبات", en: "Training kits", href: "/c/training-kits", bg: "bg-sky" },
 ];
 
+const PROMO_STYLE = [
+  "from-sky via-mist to-white",
+  "from-peach via-white to-mist",
+  "from-sky via-white to-peach",
+];
+
 export function PromoBanners({ banners = [] }: { banners?: Banner[] }) {
+  const wrap = "mx-auto grid max-w-none gap-5 px-4 pt-16 md:grid-cols-3 md:px-8 xl:px-14";
+  const card = "group relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[28px] p-6 text-center shadow-sm ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-xl";
   if (banners.length) {
     return (
-      <section className="mx-auto grid max-w-none gap-5 px-4 pt-16 md:grid-cols-3 md:px-8 xl:px-14">
+      <section className={wrap}>
         {banners.slice(0, 3).map((b) => (
-          <Link key={b.id} href={b.href ?? "/shop"} className="relative flex aspect-[4/3] items-end overflow-hidden rounded-[20px] bg-sky p-4">
-            <Image src={b.image} alt="" fill sizes="(min-width:768px) 33vw, 90vw" className="object-cover" />
-            {b.title && <span className="relative rounded-2xl bg-white px-5 py-3 text-xl font-extrabold text-navy">{b.title}</span>}
+          <Link key={b.id} href={b.href ?? "/shop"} className={`${card} bg-sky`}>
+            <Image src={b.image} alt="" fill sizes="(min-width:768px) 33vw, 90vw" className="object-cover transition duration-500 group-hover:scale-105" />
+            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/25 to-navy/10" />
+            <span className="relative flex flex-col items-center gap-4">
+              {b.title && <span className="font-display text-3xl font-extrabold leading-tight text-white drop-shadow md:text-[2rem]">{b.title}</span>}
+              <span className="btn btn-primary"><T ar="تسوق الان" en="Shop now" /></span>
+            </span>
           </Link>
         ))}
       </section>
     );
   }
   return (
-    <section className="mx-auto grid max-w-none gap-5 px-4 pt-16 md:grid-cols-3 md:px-8 xl:px-14">
-      {PROMOS.map((p) => (
-        <div key={p.href} className={`relative flex aspect-[4/3] items-end rounded-[20px] p-4 ${p.bg}`}>
-          <div className="flex flex-col items-start gap-2.5 rounded-2xl bg-white px-5 py-3.5">
-            <span className="text-xl font-extrabold text-navy"><T ar={p.title} en={p.en} /></span>
-            <Link href={p.href} className="btn btn-primary">
-              <T ar="تسوق الان" en="Shop now" />
-            </Link>
-          </div>
-        </div>
+    <section className={wrap}>
+      {PROMOS.map((p, i) => (
+        <Link key={p.href} href={p.href} className={`${card} bg-gradient-to-br ${PROMO_STYLE[i % 3]}`}>
+          <span aria-hidden="true" className="absolute -top-10 -start-10 h-40 w-40 rounded-full bg-brand/10" />
+          <span aria-hidden="true" className="absolute -bottom-12 -end-12 h-52 w-52 rounded-full bg-orange/15" />
+          <span aria-hidden="true" className="absolute end-8 top-8 h-3 w-3 rounded-full bg-orange" />
+          <span aria-hidden="true" className="absolute bottom-10 start-9 h-2.5 w-2.5 rounded-full bg-brand" />
+          <span className="relative flex flex-col items-center gap-5">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-line">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2a7aab" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 01-8 0z" /></svg>
+            </span>
+            <span className="font-display text-3xl font-extrabold leading-tight text-navy"><T ar={p.title} en={p.en} /></span>
+            <span className="btn btn-primary"><T ar="تسوق الان" en="Shop now" /></span>
+          </span>
+        </Link>
       ))}
     </section>
   );
