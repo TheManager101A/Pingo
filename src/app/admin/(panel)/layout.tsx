@@ -46,6 +46,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           <span dir="ltr" className="text-start text-white">{staff.email}</span>
           <form action={signOut}><button className="btn btn-light btn-sm">خروج</button></form>
           <Link href="/" className="text-white underline">عرض المتجر</Link>
+          <p dir="ltr" className="mt-2 border-t border-white/30 pt-3 text-start text-xs text-white/90">Designed &amp; built by <b className="font-extrabold">The Manager</b></p>
         </div>
       </aside>
       <div className="flex-1 p-4 md:p-8">{children}</div>

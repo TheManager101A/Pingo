@@ -107,7 +107,10 @@ export function Footer() {
           <Link href="/refund-returns"><T ar="سياسة التبديل والإرجاع" en="Exchange & return policy" /></Link>
         </div>
       </div>
-      <div dir="ltr" className="border-t border-white/30 px-4 py-4 text-center text-sm text-white">© 2026 Pingo</div>
+      <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-2 border-t border-white/30 px-4 py-4 text-sm text-white md:px-8 xl:px-14">
+        <span dir="ltr">© 2026 Pingo</span>
+        <span dir="ltr">Designed &amp; built by <b className="font-extrabold underline decoration-white/60 underline-offset-4">The Manager</b></span>
+      </div>
     </footer>
   );
 }
