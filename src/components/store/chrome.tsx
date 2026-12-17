@@ -16,6 +16,12 @@ const Instagram = () => (
   </svg>
 );
 
+const TikTok = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M16.6 3h-3.2v12.4a2.6 2.6 0 11-2.6-2.6c.3 0 .6 0 .8.1V9.6a5.8 5.8 0 105 5.8V9a7.3 7.3 0 004.2 1.3V7.1A4.3 4.300 0 0116.6 3z" />
+  </svg>
+);
+
 const iconBtn =
   "flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 sm:h-11 sm:w-11";
 
@@ -32,7 +38,11 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center">
-          <span className="me-2 hidden font-semibold text-white 2xl:block"><T ar="توصيل لكل المدن · الدفع عند الاستلام" en="Delivery to all cities · Cash on delivery" /></span>
+          <div className="me-1 hidden items-center text-white md:flex">
+            <a href="#" aria-label="Facebook" className={iconBtn}><Facebook /></a>
+            <a href="#" aria-label="Instagram" className={iconBtn}><Instagram /></a>
+            <a href="#" aria-label="TikTok" className={iconBtn}><TikTok /></a>
+          </div>
           <div className="me-1 text-sm text-white sm:me-3"><LangSwitch /></div>
           <Link href="/search" aria-label="بحث" className={iconBtn}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -74,6 +84,7 @@ export function Footer() {
           <div className="flex gap-1">
             <a href="#" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Facebook /></a>
             <a href="#" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Instagram /></a>
+            <a href="#" aria-label="TikTok" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><TikTok /></a>
           </div>
         </div>
         <div className={`${col} min-w-[min(10rem,100%)] flex-1`}>
@@ -96,6 +107,7 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-2 border-t border-white/30 px-4 py-4 text-sm text-white md:px-8 xl:px-14">
         <span dir="ltr">© 2026 Pingo</span>
+        <span className="font-semibold"><T ar="توصيل لكل المدن · الدفع عند الاستلام" en="Delivery to all cities · Cash on delivery" /></span>
         <span dir="ltr">Designed &amp; built by <b className="font-extrabold underline decoration-white/60 underline-offset-4">The Manager</b></span>
       </div>
     </footer>
