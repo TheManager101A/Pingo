@@ -22,6 +22,9 @@ const TikTok = () => (
   </svg>
 );
 
+const FB = "https://www.facebook.com/pinnggoo";
+const IG = "https://www.instagram.com/pingo_tshirt";
+
 const iconBtn =
   "flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 sm:h-11 sm:w-11";
 
@@ -39,8 +42,8 @@ export function Header() {
         </nav>
         <div className="flex items-center">
           <div className="me-1 hidden items-center text-white md:flex">
-            <a href="#" aria-label="Facebook" className={iconBtn}><Facebook /></a>
-            <a href="#" aria-label="Instagram" className={iconBtn}><Instagram /></a>
+            <a href={FB} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={iconBtn}><Facebook /></a>
+            <a href={IG} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={iconBtn}><Instagram /></a>
             <a href="#" aria-label="TikTok" className={iconBtn}><TikTok /></a>
           </div>
           <div className="me-1 text-sm text-white sm:me-3"><LangSwitch /></div>
@@ -82,8 +85,8 @@ export function Footer() {
           <Logo rounded />
           <p dir="ltr" className="font-display text-xl font-semibold ltr:text-left rtl:text-right">Your Mood.. Your Shirt</p>
           <div className="flex gap-1">
-            <a href="#" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Facebook /></a>
-            <a href="#" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Instagram /></a>
+            <a href={FB} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Facebook /></a>
+            <a href={IG} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Instagram /></a>
             <a href="#" aria-label="TikTok" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><TikTok /></a>
           </div>
         </div>
