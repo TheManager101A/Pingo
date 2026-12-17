@@ -111,7 +111,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-2 border-t border-white/30 px-4 py-4 text-sm text-white md:px-8 xl:px-14">
         <span dir="ltr">© 2026 Pingo</span>
         <span className="font-semibold"><T ar="توصيل لكل المدن · الدفع عند الاستلام" en="Delivery to all cities · Cash on delivery" /></span>
-        <span dir="ltr">Designed &amp; built by <b className="font-extrabold underline decoration-white/60 underline-offset-4">The Manager</b></span>
+        <span dir="ltr">Designed &amp; built by <a href="https://themanager101.com/ar#top" target="_blank" rel="noopener noreferrer" className="font-extrabold underline decoration-white/60 underline-offset-4 hover:decoration-white">The Manager</a></span>
       </div>
     </footer>
   );
