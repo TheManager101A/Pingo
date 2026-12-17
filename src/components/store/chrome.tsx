@@ -53,7 +53,7 @@ export function Header() {
           <Link href="/account" aria-label="حسابي" className={iconBtn}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>
           </Link>
-          <Link href="/wishlist" aria-label="قائمة الأمنيات" className={`${iconBtn} hidden sm:flex`}>
+          <Link href="/wishlist" aria-label="المفضلة" className={`${iconBtn} hidden sm:flex`}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" /></svg>
           </Link>
           <CartButton className={iconBtn} />
@@ -98,7 +98,7 @@ export function Footer() {
         <div className={`${col} min-w-40 flex-1`}>
           <span className={title}><T ar="حسابي" en="My account" /></span>
           <Link href="/account"><T ar="تسجيل الدخول" en="Sign in" /></Link>
-          <Link href="/wishlist"><T ar="قائمة الأمنيات" en="Wishlist" /></Link>
+          <Link href="/wishlist"><T ar="المفضلة" en="Favorites" /></Link>
           <Link href="/track"><T ar="تتبّع طلبيتك" en="Track your order" /></Link>
         </div>
         <div className={`${col} min-w-[min(11rem,100%)] flex-1`}>
