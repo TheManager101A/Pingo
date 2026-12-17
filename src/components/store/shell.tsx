@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { T } from "@/lib/i18n";
 import { getStoreSettings } from "@/lib/settings";
-import { Footer, Header, TopBar, WhatsAppFab } from "./chrome";
+import { Footer, Header, WhatsAppFab } from "./chrome";
 
 async function Whats() {
   const { whatsapp } = await getStoreSettings();
@@ -11,7 +11,6 @@ async function Whats() {
 export function StoreShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <TopBar />
       <Header />
       <main>{children}</main>
       <Footer />

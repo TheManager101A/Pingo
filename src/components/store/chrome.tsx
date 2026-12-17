@@ -19,21 +19,6 @@ const Instagram = () => (
 const iconBtn =
   "flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 sm:h-11 sm:w-11";
 
-export function TopBar() {
-  return (
-    <div className="bg-navy text-sm text-white">
-      <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-3 px-4 py-1.5 md:px-8 xl:px-14">
-        <div className="flex items-center">
-          <a href="#" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center"><Facebook /></a>
-          <a href="#" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center"><Instagram /></a>
-        </div>
-        <span className="hidden font-semibold sm:block"><T ar="توصيل لكل المدن · الدفع عند الاستلام" en="Delivery to all cities · Cash on delivery" /></span>
-        <LangSwitch />
-      </div>
-    </div>
-  );
-}
-
 export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-brand shadow-sm">
@@ -47,6 +32,8 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center">
+          <span className="me-2 hidden font-semibold text-white 2xl:block"><T ar="توصيل لكل المدن · الدفع عند الاستلام" en="Delivery to all cities · Cash on delivery" /></span>
+          <div className="me-1 text-sm text-white sm:me-3"><LangSwitch /></div>
           <Link href="/search" aria-label="بحث" className={iconBtn}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
           </Link>
