@@ -190,8 +190,14 @@ button {
   background: repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 60px, transparent 60px 120px);
   animation: sc-dash .45s linear infinite;
 }
-.sc-car { position: absolute; bottom: 3.1rem; left: 0; width: min(19rem, 52vw); animation: sc-car 2.1s cubic-bezier(.35,.05,.25,1) 1.5s both; }
-.sc-loop .sc-car { bottom: 2.6rem; animation: sc-car-loop 6s cubic-bezier(.35,.05,.25,1) infinite; }
+.sc-car { --lane: 2.9rem; position: absolute; left: 0; bottom: var(--lane); width: min(24rem, 62vw); animation: sc-car 2.1s cubic-bezier(.35,.05,.25,1) 1.5s both; }
+.sc-loop .sc-car { --lane: 2.3rem; animation: sc-car-loop 6s cubic-bezier(.35,.05,.25,1) infinite; }
+.sc-bob { animation: sc-bob .11s ease-in-out infinite alternate; }
+@keyframes sc-bob { to { transform: translateY(1.2px); } }
+.sc-boards { position: absolute; inset-inline: 0; bottom: 6.5rem; height: 1.6rem; background: linear-gradient(#0f3b57, #0b2e45); border-top: 2px solid rgba(255,255,255,.25); }
+.sc-boards::after { content: "PINGO   ·   Your Mood.. Your Shirt   ·   PINGO   ·   Your Mood.. Your Shirt   ·   PINGO   ·   Your Mood.. Your Shirt   ·   PINGO   ·   Your Mood.. Your Shirt"; position: absolute; inset: 0; white-space: nowrap; overflow: hidden; font: 800 .8rem/1.6rem var(--font-baloo), sans-serif; letter-spacing: .12em; color: #fff; opacity: .9; direction: ltr; }
+.sc-tires { position: absolute; inset-inline: 0; bottom: 8.1rem; height: 1.9rem; background: radial-gradient(circle at 14px 16px, #0a1f2d 0 9px, #f0953a 9px 11px, transparent 12px) 0 0 / 28px 24px repeat-x; }
+.sc-track { height: 6.5rem; }
 .sc-wheel { transform-box: fill-box; transform-origin: center; animation: sc-spin .22s linear infinite; }
 .sc-light { animation: sc-light linear both; animation-duration: calc(1.5s - var(--i) * .2s); animation-delay: calc(var(--i) * .2s); fill: #17415c; }
 .sc-pitch { background-color: #2a7aab; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 90px, transparent 90px 180px); }
@@ -217,3 +223,15 @@ button {
   .sc-line { stroke-dashoffset: 0; }
   .sc-flake { display: none; }
 }
+
+@keyframes sc-run { from { transform: translateX(-16vw); } to { transform: translateX(116vw); } }
+@keyframes sc-pose { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes sc-pose2 { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes sc-stride { to { transform: translateY(-5px); } }
+@keyframes sc-fadein { from { opacity: 0; } to { opacity: 1; } }
+.sc-page { animation: sc-fadein .9s ease-out both; }
+.sc-runner { position: absolute; left: 0; animation: sc-run linear infinite; }
+.sc-runner > svg { animation: sc-stride .17s ease-in-out infinite alternate; }
+.sc-pa { animation: sc-pose .34s steps(1) infinite; }
+.sc-pb { animation: sc-pose2 .34s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .sc-runner, .sc-runner > svg, .sc-pa, .sc-pb, .sc-bob, .sc-page { animation: none !important; } .sc-runner { transform: translateX(30vw); } .sc-pb { opacity: 0; } }

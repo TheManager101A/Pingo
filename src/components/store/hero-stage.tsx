@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { T } from "@/lib/i18n";
 import { SceneBackdrop, type SceneTheme } from "./scenes";
+import { sceneStore } from "./page-backdrop";
 
 export type StageItem = { key: string; name: string; nameEn?: string | null; image: string; href: string; price?: number | null };
 export type StageScene = {
@@ -42,6 +43,10 @@ export function HeroStage({ scenes }: { scenes: StageScene[] }) {
   }, [i, paused, visible, scenes.length]);
 
   const s = scenes[i];
+  useEffect(() => {
+    sceneStore.set(scenes[i].key);
+  }, [i, scenes]);
+  useEffect(() => () => sceneStore.set(null), []);
   const light = s.key === "cotton";
   const tone = light ? "text-navy" : "text-white";
   const first = FIRST_DELAY[s.key] ?? 0.5;
@@ -53,7 +58,7 @@ export function HeroStage({ scenes }: { scenes: StageScene[] }) {
         onPointerEnter={() => setPaused(true)}
         onPointerLeave={() => setPaused(false)}
       >
-        <div key={s.key} className={`relative flex min-h-[40rem] flex-col gap-6 p-5 pb-32 md:min-h-[33rem] md:flex-row md:items-center md:gap-10 md:p-12 md:pb-32 ${MOTION[s.key]} ${tone}`}>
+        <div key={s.key} className={`relative flex min-h-[40rem] flex-col gap-6 p-5 md:min-h-[33rem] md:flex-row md:items-center md:gap-10 md:p-12 ${s.key === "formula" ? "pb-48 md:pb-48" : "pb-32 md:pb-32"} ${MOTION[s.key]} ${tone}`}>
           <SceneBackdrop theme={s.key} />
 
           <div className="relative z-10 flex flex-1 flex-col items-start gap-4 md:max-w-[26rem]">

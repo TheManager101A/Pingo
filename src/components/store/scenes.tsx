@@ -12,35 +12,79 @@ export const CATEGORY_THEME: Record<string, SceneTheme> = {
   trendy: "urban",
 };
 
-function Car() {
-  return (
-    <div className="sc-car" aria-hidden="true">
-      <span className="absolute end-full top-1/2 h-[3px] w-40 -translate-y-1/2 bg-gradient-to-l from-white/80 to-transparent" />
-      <span className="absolute end-[105%] top-[30%] h-[2px] w-28 bg-gradient-to-l from-white/60 to-transparent" />
-      <span className="absolute end-[110%] top-[72%] h-[2px] w-32 bg-gradient-to-l from-orange/80 to-transparent" />
-      <svg viewBox="0 0 240 70" className="relative w-full drop-shadow-[0_10px_8px_rgba(0,0,0,.35)]">
-        {/* rear wing */}
-        <path d="M6 12h30l-3 10H8z" fill="#fff" />
-        <rect x="14" y="20" width="5" height="22" fill="#0f3b57" />
-        {/* body */}
-        <path d="M20 44c30-16 70-24 118-20 30 2 56 8 82 20 4 2 6 5 4 8l-10 2H24z" fill="#fff" />
-        <path d="M60 36c40-10 90-12 150 6l-6 4c-50-14-96-12-140-2z" fill="#f0953a" />
-        <path d="M112 26c10-9 22-12 34-10l8 10z" fill="#0f3b57" />
-        <circle cx="132" cy="22" r="6" fill="#f0953a" />
-        {/* front wing */}
-        <path d="M200 52h36l-2 6h-38z" fill="#0f3b57" />
-        <path d="M206 48h26l-1 4h-26z" fill="#fff" />
-        {/* wheels */}
-        {[58, 190].map((cx) => (
-          <g key={cx}>
-            <circle cx={cx} cy="52" r="15" fill="#0b2536" />
-            <g className="sc-wheel">
-              <circle cx={cx} cy="52" r="8.5" fill="#fff" />
-              <path d={`M${cx - 8} 52h16M${cx} 44v16`} stroke="#0f3b57" strokeWidth="3" />
-            </g>
-          </g>
+/** Side-view Formula-style single seater (fictional livery in the Pingo palette). */
+export function F1Car({ body = "#fff", accent = "#f0953a", dark = "#0f3b57", className = "", style }: { body?: string; accent?: string; dark?: string; className?: string; style?: React.CSSProperties }) {
+  const wheel = (cx: number, r: number) => (
+    <g>
+      <circle cx={cx} cy="82" r={r} fill="#0a1f2d" />
+      <circle cx={cx} cy="82" r={r - 4} fill="none" stroke={accent} strokeWidth="2.4" />
+      <circle cx={cx} cy="82" r={r - 9} fill="#16384f" />
+      <g className="sc-wheel">
+        <circle cx={cx} cy="82" r={r - 11} fill="#e8eef3" />
+        {[0, 60, 120].map((d) => (
+          <rect key={d} x={cx - (r - 11)} y="81" width={(r - 11) * 2} height="2.2" fill="#6b8499" transform={`rotate(${d} ${cx} 82)`} />
         ))}
+        <circle cx={cx} cy="82" r="3.2" fill={dark} />
+      </g>
+    </g>
+  );
+  return (
+    <div className={className} style={style}>
+      <svg viewBox="0 0 440 124" className="sc-bob relative block w-full overflow-visible" role="presentation">
+        <ellipse cx="225" cy="110" rx="205" ry="5" fill="#000" opacity=".28" />
+        {/* floor + diffuser */}
+        <path d="M44 98l36 6h250l40-4-4-5H96z" fill="#081b29" />
+        <path d="M30 104l26-14 28 6v8z" fill={dark} />
+        <path d="M34 100l22-10 12 3v7z" fill="#12354c" />
+        {/* rear wing: endplate, main planes, DRS flap, pillar */}
+        <path d="M22 12h16l6 40h-14z" fill={dark} />
+        <path d="M30 18h54l-2 7H29z" fill={accent} />
+        <path d="M28 28h58l-2 8H28z" fill={body} />
+        <path d="M30 38h50l-1 6H30z" fill={dark} />
+        <rect x="58" y="42" width="5" height="20" fill="#0a1f2d" />
+        <path d="M46 62l30-4 4 5-30 6z" fill="#0a1f2d" />
+        {/* engine cover, airbox / shark fin */}
+        <path d="M56 78c4-14 24-22 54-26l36-14c10-4 20-4 26 0l8 12c-24 4-46 12-68 14-18 3-34 10-44 20z" fill={body} />
+        <path d="M150 38c10-4 20-4 26 0l6 8c-12 2-24 5-36 8z" fill={dark} />
+        <path d="M82 56l60-10 2 4-58 12z" fill={accent} />
+        {/* main body + nose */}
+        <path d="M124 70c26-8 54-14 82-18 34 4 70 12 124 26l56 10c8 2 14 5 16 8l-8 2-114-4-92-4-54-4z" fill={body} />
+        <path d="M206 52c34 4 70 12 124 26l-4 4c-56-12-90-20-120-22z" fill={accent} />
+        {/* sidepod */}
+        <path d="M128 72c40-6 86-4 122 14l8 8H134z" fill={dark} />
+        <path d="M196 76c14-3 28-2 40 4l-2 6c-14-4-28-4-40-2z" fill="#081b29" />
+        <text x="146" y="90" fontSize="11" fontWeight="800" fill={body} style={{ fontFamily: "var(--font-baloo), Cairo, sans-serif", letterSpacing: "1px" }}>PINGO</text>
+        {/* cockpit, helmet, halo */}
+        <path d="M196 54c12-6 30-6 44 0l-6 12h-34z" fill="#081b29" />
+        <circle cx="216" cy="50" r="10" fill={accent} />
+        <path d="M208 49h18v6h-18z" fill="#0a1f2d" />
+        <path d="M212 40h8" stroke={body} strokeWidth="3" strokeLinecap="round" />
+        <path d="M190 62c0-22 14-34 32-34 10 0 20 8 30 28" fill="none" stroke={dark} strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M252 56l22 12" stroke={dark} strokeWidth="4" strokeLinecap="round" />
+        {/* front wing + endplate + pylons */}
+        <path d="M372 92l62-4v5l-64 5z" fill={dark} />
+        <path d="M378 86l52-3v5l-52 3z" fill={body} />
+        <path d="M384 80l40-2v4l-40 2z" fill={accent} />
+        <path d="M414 70h12l4 28h-14z" fill={dark} />
+        <path d="M388 84l-6 12M402 84l-4 10" stroke="#0a1f2d" strokeWidth="3" />
+        {/* suspension */}
+        <path d="M330 80l-26-6M330 86l-26 4M126 78l-20-2M126 84l-22 8" stroke="#0a1f2d" strokeWidth="2.6" />
+        {/* wheels: rear bigger than front */}
+        {wheel(92, 28)}
+        {wheel(338, 25)}
+        <rect x="30" y="52" width="6" height="8" rx="1" fill={accent} />
       </svg>
+    </div>
+  );
+}
+
+function Car({ delay = 1.5, lane = 0, alt = false }: { delay?: number; lane?: number; alt?: boolean }) {
+  return (
+    <div className="sc-car" aria-hidden="true" style={{ animationDelay: `${delay}s`, bottom: `calc(var(--lane, 2.6rem) + ${lane}rem)`, zIndex: alt ? 1 : 2 }}>
+      <span className="absolute end-full top-1/2 h-[3px] w-44 -translate-y-1/2 bg-gradient-to-l from-white/80 to-transparent" />
+      <span className="absolute end-[102%] top-[34%] h-[2px] w-32 bg-gradient-to-l from-white/60 to-transparent" />
+      <span className="absolute end-[108%] top-[70%] h-[2px] w-36 bg-gradient-to-l from-orange/80 to-transparent" />
+      {alt ? <F1Car body="#f0953a" accent="#fff" dark="#0f3b57" /> : <F1Car />}
     </div>
   );
 }
@@ -91,7 +135,7 @@ const FLAKES = Array.from({ length: 26 }, (_, i) => ({
   dx: ((i % 2 ? 1 : -1) * (14 + ((i * 11) % 30))),
 }));
 
-function Snow() {
+export function Snow() {
   return (
     <>
       <span className="sc-cloud -top-10 start-[6%] h-40 w-72" />
@@ -119,10 +163,13 @@ export function SceneBackdrop({ theme, loop = false }: { theme: SceneTheme; loop
       {theme === "formula" && (
         <>
           <div className="absolute inset-0 bg-gradient-to-b from-navy via-brand-deep to-brand" />
-          <div className="absolute inset-x-0 bottom-24 h-14 opacity-50 [background:radial-gradient(circle_at_8px_8px,#cfe3f0_3px,transparent_4px)_0_0/16px_16px]" />
+          <div className="absolute inset-x-0 bottom-40 h-14 opacity-50 [background:radial-gradient(circle_at_8px_8px,#cfe3f0_3px,transparent_4px)_0_0/16px_16px]" />
+          <div className="sc-boards" />
+          <div className="sc-tires" />
           <div className="sc-track" />
           {!loop && <Lights />}
-          <Car />
+          <Car alt delay={loop ? 1.2 : 2.3} lane={-0.6} />
+          <Car delay={loop ? 0 : 1.5} lane={0.4} />
         </>
       )}
       {theme === "football" && (
@@ -173,7 +220,7 @@ export function SceneHeader({
         <h1 className="sc-in font-display text-4xl font-extrabold md:text-6xl">{children}</h1>
         <span className="mt-4 block h-2.5 w-28 rounded-full bg-orange" />
       </div>
-      {theme === "formula" && <div className="h-28 md:h-32" />}
+      {theme === "formula" && <div className="h-36 md:h-40" />}
       {theme === "football" && <div className="h-6" />}
     </div>
   );
