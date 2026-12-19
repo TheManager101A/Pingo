@@ -52,9 +52,9 @@ export function LangSync() {
   return null;
 }
 
-export function LangSwitch() {
+export function LangSwitch({ dark = false }: { dark?: boolean }) {
   const l = useLang();
-  const on = "rounded-full bg-white px-3.5 py-0.5 text-navy";
+  const on = dark ? "rounded-full bg-navy px-3.5 py-0.5 text-white" : "rounded-full bg-white px-3.5 py-0.5 text-navy";
   const off = "px-2 hover:underline";
   return (
     <div className="flex items-center gap-2 font-bold">

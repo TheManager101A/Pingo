@@ -5,47 +5,6 @@ import { CATEGORY_TILES } from "@/lib/catalog";
 import { T } from "@/lib/i18n";
 import { Hanger, SectionTitle } from "./brand";
 
-export function Hero({ banner }: { banner?: Banner }) {
-  return (
-    <section className="mx-auto max-w-none px-4 pt-6 md:px-8 xl:px-14 md:pt-8">
-      <div className="relative flex flex-wrap items-center gap-8 overflow-hidden rounded-[28px] bg-brand p-5 pb-12 md:gap-12 md:rounded-[36px] md:p-14">
-        <Hanger
-          className="pointer-events-none absolute -bottom-14 -start-10 h-72 w-[22rem] text-white opacity-[0.14]"
-          strokeWidth={3}
-        />
-        <div className="relative order-2 flex min-w-[min(18rem,100%)] flex-1 flex-col items-start gap-5 md:order-1">
-          <span className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-navy"><T ar="تشكيلة 2026/27" en="2026/27 collection" /></span>
-          <h1 dir="ltr" className="ltr:text-left rtl:text-right font-display text-5xl font-extrabold leading-[1.05] text-white md:text-7xl">
-            Your Mood..<br />Your Shirt
-          </h1>
-          <div aria-hidden="true" className="h-2.5 w-36 rounded-full bg-orange" />
-          <p className="max-w-md text-lg leading-8 text-white md:text-xl">
-            <T ar="تيشيرتات، قمصان نسخة اللاعبين وأطقم التدريبات. اختار مقاسك ولونك واطلب أونلاين." en="T-shirts, player-version shirts and training kits. Pick your size and colour and order online." />
-          </p>
-          <div className="flex flex-wrap gap-3.5">
-            <Link href="/shop" className="btn btn-primary btn-lg">
-              <T ar="تسوق الان" en="Shop now" />
-            </Link>
-            <Link href="/shop" className="btn btn-light btn-lg">
-              <T ar="آخر المنتجات" en="Latest products" />
-            </Link>
-          </div>
-        </div>
-        <div className="relative order-1 min-w-[min(18rem,100%)] flex-1 pb-6 pe-6 md:order-2">
-          <div aria-hidden="true" className="absolute inset-y-6 bottom-0 end-0 start-6 rounded-[28px] bg-orange md:rounded-[32px]" />
-          <div className="relative flex aspect-[5/4] w-full items-center justify-center rounded-[24px] bg-sky text-lg font-semibold text-navy md:rounded-[28px]">
-            {banner ? (
-              <Link href={banner.href ?? "/shop"} className="absolute inset-0">
-                <Image src={banner.image} alt={banner.title ?? ""} fill sizes="(min-width:768px) 40vw, 90vw" className="rounded-[24px] object-cover md:rounded-[28px]" />
-              </Link>
-            ) : "Pingo"}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Marquee() {
   return (
     <div

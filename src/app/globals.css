@@ -155,3 +155,65 @@ button {
     @apply w-full;
   }
 }
+
+/* ───────── Animated scenes (hero + category headers) ───────── */
+@keyframes sc-dash { to { background-position-x: -120px; } }
+@keyframes sc-kerb { to { background-position-x: -96px; } }
+@keyframes sc-car { from { transform: translateX(-24rem); } to { transform: translateX(125vw); } }
+@keyframes sc-car-loop { 0% { transform: translateX(-24rem); } 55%, 100% { transform: translateX(125vw); } }
+@keyframes sc-spin { to { transform: rotate(360deg); } }
+@keyframes sc-light { 0%, 4% { fill: #17415c; } 10%, 84% { fill: #f0953a; filter: drop-shadow(0 0 6px #f0953a); } 100% { fill: #17415c; } }
+@keyframes sc-card-race { from { opacity: 0; transform: translateX(90px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes sc-card-kick { from { opacity: 0; transform: translateY(80px) scale(.8) rotate(-7deg); } to { opacity: 1; transform: none; } }
+@keyframes sc-card-hang { from { opacity: 0; transform: translateY(-50px) rotate(-22deg); } to { opacity: 1; transform: none; } }
+@keyframes sc-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes sc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sc-ball { from { transform: translateX(-8rem); } to { transform: translateX(125vw); } }
+@keyframes sc-ball-loop { 0% { transform: translateX(-8rem); } 60%, 100% { transform: translateX(125vw); } }
+@keyframes sc-snow { from { transform: translate3d(0, -12%, 0); } to { transform: translate3d(var(--dx, 24px), 112%, 0); } }
+@keyframes sc-drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+@keyframes sc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sc-stripes { to { background-position: 80px 0; } }
+@keyframes sc-fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.sc-track {
+  position: absolute; inset-inline: 0; bottom: 0; height: 6.5rem;
+  background: linear-gradient(#0c3049, #082436);
+}
+.sc-track::before {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: .7rem;
+  background: repeating-linear-gradient(90deg, #f0953a 0 48px, #fff 48px 96px);
+  animation: sc-kerb .5s linear infinite;
+}
+.sc-track::after {
+  content: ""; position: absolute; inset-inline: 0; top: 58%; height: .3rem;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.85) 0 60px, transparent 60px 120px);
+  animation: sc-dash .45s linear infinite;
+}
+.sc-car { position: absolute; bottom: 3.1rem; left: 0; width: min(19rem, 52vw); animation: sc-car 2.1s cubic-bezier(.35,.05,.25,1) 1.5s both; }
+.sc-loop .sc-car { bottom: 2.6rem; animation: sc-car-loop 6s cubic-bezier(.35,.05,.25,1) infinite; }
+.sc-wheel { transform-box: fill-box; transform-origin: center; animation: sc-spin .22s linear infinite; }
+.sc-light { animation: sc-light linear both; animation-duration: calc(1.5s - var(--i) * .2s); animation-delay: calc(var(--i) * .2s); fill: #17415c; }
+.sc-pitch { background-color: #2a7aab; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 90px, transparent 90px 180px); }
+.sc-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sc-draw 2.4s ease-out .2s forwards; }
+.sc-loop .sc-line { animation-duration: 1.6s; animation-delay: 0s; }
+.sc-ball { position: absolute; bottom: 1.3rem; left: 0; animation: sc-ball 3.2s cubic-bezier(.3,.1,.4,1) 1.2s both; }
+.sc-loop .sc-ball { animation: sc-ball-loop 7s cubic-bezier(.3,.1,.4,1) infinite; }
+.sc-flake { position: absolute; top: 0; border-radius: 9999px; background: #fff; opacity: .9; animation: sc-snow linear infinite; }
+.sc-cloud { position: absolute; border-radius: 9999px; background: #fff; filter: blur(28px); opacity: .75; animation: sc-drift 14s ease-in-out infinite alternate; }
+.sc-stripes { background: repeating-linear-gradient(115deg, #2a7aab 0 46px, #1d5f8a 46px 92px); animation: sc-stripes 2.6s linear infinite; }
+
+.sc-card { animation-duration: .75s; animation-timing-function: cubic-bezier(.2,.9,.3,1.15); animation-fill-mode: both; }
+.sc-race .sc-card { animation-name: sc-card-race; }
+.sc-kick .sc-card { animation-name: sc-card-kick; }
+.sc-hang .sc-card { animation-name: sc-card-hang; transform-origin: 50% 0; }
+.sc-hang .sc-sway { transform-origin: 50% 0; animation: sc-sway 4.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.sc-in { animation: sc-fade .7s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-track::before, .sc-track::after, .sc-car, .sc-wheel, .sc-light, .sc-line, .sc-ball, .sc-flake, .sc-cloud, .sc-stripes, .sc-card, .sc-sway, .sc-in { animation: none !important; }
+  .sc-car { transform: translateX(60vw); }
+  .sc-ball { transform: translateX(45vw); }
+  .sc-line { stroke-dashoffset: 0; }
+  .sc-flake { display: none; }
+}

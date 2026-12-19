@@ -33,7 +33,7 @@ export function Header() {
     <header className="sticky top-0 z-30 bg-brand shadow-sm">
       <div className="mx-auto flex h-16 max-w-none items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-4 md:px-8 xl:px-14">
         <Logo />
-        <nav aria-label="القائمة الرئيسية" className="hidden items-center gap-5 text-[15px] font-semibold text-white xl:flex">
+        <nav aria-label="القائمة الرئيسية" className="hidden items-center gap-5 text-[15px] font-semibold text-white min-[1340px]:flex">
           {MENU.map((m) => (
             <Link key={m.href} href={m.href} className="whitespace-nowrap transition hover:opacity-80">
               <T ar={m.label} en={m.en} />
@@ -41,12 +41,12 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center">
-          <div className="me-1 hidden items-center text-white md:flex">
+          <div className="me-1 hidden items-center text-white 2xl:flex">
             <a href={FB} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={iconBtn}><Facebook /></a>
             <a href={IG} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={iconBtn}><Instagram /></a>
             <a href="#" aria-label="TikTok" className={iconBtn}><TikTok /></a>
           </div>
-          <div className="me-1 text-sm text-white sm:me-3"><LangSwitch /></div>
+          <div className="me-1 hidden text-sm text-white sm:me-3 sm:block"><LangSwitch /></div>
           <Link href="/search" aria-label="بحث" className={iconBtn}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
           </Link>
@@ -57,11 +57,12 @@ export function Header() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" /></svg>
           </Link>
           <CartButton className={iconBtn} />
-          <details className="group relative xl:hidden">
+          <details className="group relative min-[1340px]:hidden">
             <summary aria-label="القائمة" className={`${iconBtn} cursor-pointer list-none`}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </summary>
             <nav className="absolute end-0 top-14 w-64 rounded-2xl bg-white p-3 shadow-xl">
+              <div className="mb-1 flex justify-center border-b border-line pb-3 text-sm text-navy sm:hidden"><LangSwitch dark /></div>
               {MENU.map((m) => (
                 <Link key={m.href} href={m.href} className="block rounded-xl px-4 py-3 font-semibold text-navy hover:bg-mist">
                   <T ar={m.label} en={m.en} />
