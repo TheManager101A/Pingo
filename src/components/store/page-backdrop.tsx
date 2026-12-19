@@ -23,20 +23,66 @@ export const sceneStore = {
 
 const NO_BACKDROP = ["/cart", "/checkout", "/account", "/wishlist", "/search", "/track", "/p/", "/admin", "/privacy-policy", "/refund-returns"];
 
-function Runner({ top, dur, delay, scale = 1, flip, tone = "text-navy/30" }: { top: string; dur: number; delay: number; scale?: number; flip?: boolean; tone?: string }) {
+type Kit = { jersey: string; trim: string; shorts: string; socks: string };
+const KITS: Record<string, Kit> = {
+  white: { jersey: "#fff", trim: "#f0953a", shorts: "#0f3b57", socks: "#fff" },
+  orange: { jersey: "#f0953a", trim: "#fff", shorts: "#fff", socks: "#f0953a" },
+};
+const SKIN = "#d9a273";
+const SKIN_FAR = "#b8825a";
+
+function Limb({ d, w, c }: { d: string; w: number; c: string }) {
+  return <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
+}
+
+/** One running pose of a footballer (side view, facing right). `far*` limbs are drawn darker behind the body. */
+function Pose({ kit, cls, legs, arms }: { kit: Kit; cls: string; legs: [string, string, string, string]; arms: [string, string] }) {
+  const [farLeg, farFoot, nearLeg, nearFoot] = legs;
+  const [farArm, nearArm] = arms;
   return (
-    <div className={`sc-runner ${tone}`} style={{ bottom: top, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
-      <svg viewBox="0 0 64 100" width={64 * scale} height={100 * scale} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" style={flip ? { scale: "-1 1" } : undefined}>
-        <circle cx="34" cy="10" r="7" fill="currentColor" stroke="none" />
-        <path d="M32 21L29 48" strokeWidth="9" />
-        <g className="sc-pa" strokeWidth="4.5">
-          <path d="M31 25L20 35L26 45M33 25L45 31L41 43" />
-          <path d="M29 50L44 62L42 84L51 90M29 50L18 68L8 78L2 73" strokeWidth="5.5" />
-        </g>
-        <g className="sc-pb" strokeWidth="4.5">
-          <path d="M31 25L43 33L36 44M33 25L21 31L26 43" />
-          <path d="M29 50L20 66L25 86L33 91M29 50L42 63L55 69L60 62" strokeWidth="5.5" />
-        </g>
+    <g className={cls}>
+      {/* far arm + far leg */}
+      <Limb d={farArm} w={7} c={SKIN_FAR} />
+      <Limb d={farLeg} w={11} c={kit.socks} />
+      <Limb d={farFoot} w={8} c="#0a1f2d" />
+      {/* torso: jersey, trim stripe, shorts */}
+      <path d="M48 42q12-6 26-2l-4 58H49z" fill={kit.jersey} stroke={kit.jersey} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M48 62h24l-.6 8H47.4z" fill={kit.trim} opacity=".95" />
+      <path d="M49 98h22l5 24H46z" fill={kit.shorts} stroke={kit.shorts} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M72 46l6 6" stroke={kit.trim} strokeWidth="3" strokeLinecap="round" />
+      {/* near leg (thigh skin under shorts, sock, boot) */}
+      <Limb d={nearLeg} w={14} c={SKIN} />
+      <Limb d={nearFoot} w={8} c="#0a1f2d" />
+      {/* head */}
+      <path d="M62 34l-1 10" stroke={SKIN} strokeWidth="8" strokeLinecap="round" />
+      <ellipse cx="66" cy="24" rx="11" ry="12.5" fill={SKIN} />
+      <path d="M54 22c0-12 20-15 24-3-4-3-10-4-16-2-3 1-6 3-8 5z" fill="#2a1a12" />
+      <circle cx="73" cy="24" r="1.4" fill="#2a1a12" />
+      <path d="M76 28q2 1 4 0" stroke="#a5683f" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      {/* near arm */}
+      <Limb d={nearArm} w={6.5} c={SKIN} />
+    </g>
+  );
+}
+
+function Runner({ top, dur, delay, scale = 1, flip, team = "white" }: { top: string; dur: number; delay: number; scale?: number; flip?: boolean; team?: "white" | "orange" }) {
+  const kit = KITS[team];
+  return (
+    <div className="sc-runner" style={{ bottom: top, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
+      <svg viewBox="0 0 120 190" width={120 * scale * 0.8} height={190 * scale * 0.8} className="overflow-visible drop-shadow-[0_6px_5px_rgba(0,0,0,.3)]" style={flip ? { scale: "-1 1" } : undefined}>
+        <ellipse cx="62" cy="176" rx="34" ry="5" fill="#000" opacity=".25" />
+        <Pose
+          kit={kit}
+          cls="sc-pa"
+          legs={["M56 108L40 134L24 152", "M24 152L14 146", "M62 108L84 128L82 160", "M82 160L97 168"]}
+          arms={["M58 50L40 64L32 80", "M70 50L90 66L100 52"]}
+        />
+        <Pose
+          kit={kit}
+          cls="sc-pb"
+          legs={["M62 108L84 128L100 138", "M100 138L110 130", "M56 108L50 136L54 166", "M54 166L68 172"]}
+          arms={["M70 50L90 66L100 52", "M58 50L40 64L32 80"]}
+        />
       </svg>
     </div>
   );
@@ -46,11 +92,11 @@ function Football() {
   return (
     <div className="absolute inset-0">
       <PitchSVG />
-      <div className="absolute inset-0 bg-white/30" />
-      <Runner top="12%" dur={34} delay={-4} scale={1.5} tone="text-white/80" />
-      <Runner top="26%" dur={46} delay={-22} scale={1.1} flip tone="text-orange/80" />
-      <Runner top="4%" dur={28} delay={-12} scale={1.9} tone="text-white/80" />
-      <Runner top="40%" dur={52} delay={-30} scale={0.9} tone="text-orange/80" />
+      <div className="absolute inset-0 bg-white/25" />
+      <Runner top="12%" dur={34} delay={-4} scale={1.5} team="white" />
+      <Runner top="26%" dur={46} delay={-22} scale={1.1} flip team="orange" />
+      <Runner top="4%" dur={28} delay={-12} scale={1.9} team="white" />
+      <Runner top="40%" dur={52} delay={-30} scale={0.9} team="orange" />
     </div>
   );
 }
