@@ -100,22 +100,66 @@ function Lights() {
   );
 }
 
+/** Top-down football pitch with real markings: mown stripes, boxes, arcs, spots, goals with nets, corner flags. */
+export function PitchSVG({ animate = false, className = "absolute inset-0 h-full w-full" }: { animate?: boolean; className?: string }) {
+  const l = animate ? { className: "sc-line", pathLength: 1 } : {};
+  const line = { fill: "none", stroke: "#fff", strokeWidth: 3, strokeOpacity: 0.9, ...l } as const;
+  const stripes = Array.from({ length: 10 }, (_, i) => i);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1100 730" preserveAspectRatio="xMidYMid slice" className={className}>
+      <defs>
+        <radialGradient id="pitch-vig" cx="50%" cy="50%" r="75%">
+          <stop offset="55%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#04210f" stopOpacity=".45" />
+        </radialGradient>
+        <pattern id="pitch-net" width="7" height="7" patternUnits="userSpaceOnUse">
+          <path d="M0 0h7M0 0v7" stroke="#fff" strokeOpacity=".55" strokeWidth=".8" />
+        </pattern>
+        <pattern id="pitch-grain" width="4" height="9" patternUnits="userSpaceOnUse">
+          <rect width="1" height="5" fill="#fff" opacity=".05" />
+        </pattern>
+      </defs>
+      <rect width="1100" height="730" fill="#1f7a35" />
+      {stripes.map((i) => (
+        <rect key={i} x={25 + i * 105} y="0" width="105" height="730" fill={i % 2 ? "#2e9743" : "#27883b"} />
+      ))}
+      <rect width="1100" height="730" fill="url(#pitch-grain)" />
+      <rect width="1100" height="730" fill="url(#pitch-vig)" />
+      {/* touchlines, halfway line, centre circle + spot */}
+      <rect x="25" y="25" width="1050" height="680" {...line} />
+      <path d="M550 25v680" {...line} />
+      <circle cx="550" cy="365" r="91.5" {...line} />
+      <circle cx="550" cy="365" r="5" fill="#fff" fillOpacity=".9" />
+      {/* penalty areas, six-yard boxes, spots, D arcs */}
+      <path d="M25 163.5h165v403H25zM1075 163.5H910v403h165z" {...line} />
+      <path d="M25 273.5h55v183H25zM1075 273.5h-55v183h55z" {...line} />
+      <circle cx="135" cy="365" r="4.5" fill="#fff" fillOpacity=".9" />
+      <circle cx="965" cy="365" r="4.5" fill="#fff" fillOpacity=".9" />
+      <path d="M190 291.9A91.5 91.5 0 0 1 190 438.1M910 291.9A91.5 91.5 0 0 0 910 438.1" {...line} />
+      {/* corner arcs */}
+      <path d="M25 35a10 10 0 0 0 10-10M1065 25a10 10 0 0 0 10 10M25 695a10 10 0 0 1 10 10M1065 705a10 10 0 0 1 10-10" {...line} strokeWidth="2.5" />
+      {/* goals with nets */}
+      <rect x="3" y="328.5" width="22" height="73" fill="url(#pitch-net)" stroke="#fff" strokeWidth="3" />
+      <rect x="1075" y="328.5" width="22" height="73" fill="url(#pitch-net)" stroke="#fff" strokeWidth="3" />
+      {/* corner flags */}
+      {[[25, 25], [1075, 25], [25, 705], [1075, 705]].map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <path d={`M${x} ${y}v-14`} stroke="#fff" strokeWidth="2" />
+          <path d={`M${x} ${y - 14}l${x < 500 ? 10 : -10} 4l${x < 500 ? -10 : 10} 4z`} fill="#f0953a" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 function Pitch({ loop }: { loop: boolean }) {
-  const p = { className: "sc-line", pathLength: 1, fill: "none", stroke: "#fff", strokeWidth: 3, strokeOpacity: 0.55 } as const;
   return (
     <>
-      <svg aria-hidden="true" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-        <rect x="40" y="30" width="1120" height="440" rx="6" {...p} />
-        <path d="M600 30v440" {...p} />
-        <circle cx="600" cy="250" r="80" {...p} />
-        <path d="M40 140h150v220H40zM1160 140h-150v220h150z" {...p} />
-        <path d="M40 195h60v110H40zM1160 195h-60v110h60z" {...p} />
-        <circle cx="600" cy="250" r="4" fill="#fff" fillOpacity=".7" />
-      </svg>
+      <PitchSVG animate={!loop} />
       <span className="absolute -top-24 start-0 h-64 w-64 rounded-full bg-white/25 blur-3xl" />
       <span className="absolute -top-24 end-0 h-64 w-64 rounded-full bg-white/25 blur-3xl" />
-      <div className="sc-ball" aria-hidden="true" data-loop={loop || undefined}>
-        <svg viewBox="0 0 40 40" className="h-9 w-9 md:h-11 md:w-11 drop-shadow-[0_6px_4px_rgba(0,0,0,.3)]">
+      <div className="sc-ball" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className="h-9 w-9 md:h-11 md:w-11 drop-shadow-[0_6px_4px_rgba(0,0,0,.35)]">
           <g className="sc-wheel" style={{ animationDuration: ".7s" }}>
             <circle cx="20" cy="20" r="18" fill="#fff" stroke="#0f3b57" strokeWidth="2" />
             <path d="M20 11l7 5-3 8h-8l-3-8z" fill="#0f3b57" />
@@ -173,7 +217,7 @@ export function SceneBackdrop({ theme, loop = false }: { theme: SceneTheme; loop
         </>
       )}
       {theme === "football" && (
-        <div className="sc-pitch absolute inset-0">
+        <div className="absolute inset-0">
           <Pitch loop={loop} />
         </div>
       )}
@@ -207,7 +251,7 @@ export function SceneHeader({
   return (
     <div className="relative isolate overflow-hidden">
       <SceneBackdrop theme={theme} loop />
-      {theme === "football" && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-l from-navy/45 via-navy/10 to-transparent" />}
+      {theme === "football" && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-l from-black/45 via-black/10 to-transparent" />}
       <div className={`relative mx-auto max-w-none px-4 py-10 md:px-8 md:py-14 xl:px-14 ${light ? "text-navy" : "text-white"}`}>
         <nav aria-label="مسار التنقل" className={`mb-2 flex flex-wrap gap-2 text-sm ${light ? "text-navy/70" : "text-white/80"}`}>
           {crumbs.map((c, i) => (

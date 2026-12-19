@@ -200,7 +200,6 @@ button {
 .sc-track { height: 6.5rem; }
 .sc-wheel { transform-box: fill-box; transform-origin: center; animation: sc-spin .22s linear infinite; }
 .sc-light { animation: sc-light linear both; animation-duration: calc(1.5s - var(--i) * .2s); animation-delay: calc(var(--i) * .2s); fill: #17415c; }
-.sc-pitch { background-color: #2a7aab; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 90px, transparent 90px 180px); }
 .sc-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sc-draw 2.4s ease-out .2s forwards; }
 .sc-loop .sc-line { animation-duration: 1.6s; animation-delay: 0s; }
 .sc-ball { position: absolute; bottom: 1.3rem; left: 0; animation: sc-ball 3.2s cubic-bezier(.3,.1,.4,1) 1.2s both; }

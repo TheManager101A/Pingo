@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { CATEGORY_THEME, type SceneTheme } from "./scenes";
-import { F1Car, Snow } from "./scenes";
+import { F1Car, PitchSVG, Snow } from "./scenes";
 
 /** Lets the home hero tell the page background which scene is showing. */
 let current: SceneTheme | null = null;
@@ -23,9 +23,9 @@ export const sceneStore = {
 
 const NO_BACKDROP = ["/cart", "/checkout", "/account", "/wishlist", "/search", "/track", "/p/", "/admin", "/privacy-policy", "/refund-returns"];
 
-function Runner({ top, dur, delay, scale = 1, flip }: { top: string; dur: number; delay: number; scale?: number; flip?: boolean }) {
+function Runner({ top, dur, delay, scale = 1, flip, tone = "text-navy/30" }: { top: string; dur: number; delay: number; scale?: number; flip?: boolean; tone?: string }) {
   return (
-    <div className="sc-runner text-navy/30" style={{ bottom: top, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
+    <div className={`sc-runner ${tone}`} style={{ bottom: top, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
       <svg viewBox="0 0 64 100" width={64 * scale} height={100 * scale} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" style={flip ? { scale: "-1 1" } : undefined}>
         <circle cx="34" cy="10" r="7" fill="currentColor" stroke="none" />
         <path d="M32 21L29 48" strokeWidth="9" />
@@ -43,20 +43,14 @@ function Runner({ top, dur, delay, scale = 1, flip }: { top: string; dur: number
 }
 
 function Football() {
-  const p = { fill: "none", stroke: "#fff", strokeWidth: 3, strokeOpacity: 0.8 } as const;
   return (
-    <div className="absolute inset-0 bg-[#cfe3f0] [background-image:repeating-linear-gradient(90deg,rgba(42,122,171,.13)_0_110px,transparent_110px_220px)]">
-      <svg aria-hidden="true" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-        <rect x="50" y="40" width="1100" height="620" rx="8" {...p} />
-        <path d="M600 40v620" {...p} />
-        <circle cx="600" cy="350" r="92" {...p} />
-        <path d="M50 190h190v320H50zM1150 190H960v320h190z" {...p} />
-        <path d="M50 270h80v160H50zM1150 270h-80v160h80z" {...p} />
-      </svg>
-      <Runner top="12%" dur={34} delay={-4} scale={1.5} />
-      <Runner top="26%" dur={46} delay={-22} scale={1.1} flip />
-      <Runner top="4%" dur={28} delay={-12} scale={1.9} />
-      <Runner top="40%" dur={52} delay={-30} scale={0.9} />
+    <div className="absolute inset-0">
+      <PitchSVG />
+      <div className="absolute inset-0 bg-white/30" />
+      <Runner top="12%" dur={34} delay={-4} scale={1.5} tone="text-white/80" />
+      <Runner top="26%" dur={46} delay={-22} scale={1.1} flip tone="text-orange/80" />
+      <Runner top="4%" dur={28} delay={-12} scale={1.9} tone="text-white/80" />
+      <Runner top="40%" dur={52} delay={-30} scale={0.9} tone="text-orange/80" />
     </div>
   );
 }
