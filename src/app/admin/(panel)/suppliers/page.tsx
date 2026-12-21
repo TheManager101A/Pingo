@@ -15,7 +15,7 @@ async function Content() {
       <Card title="قائمة الموردين" className="overflow-x-auto">
         <table className="w-full"><thead><tr><th className={th}>الاسم</th><th className={th}>الهاتف</th><th className={th}>ملاحظات</th><th className={th} /></tr></thead>
           <tbody>
-            {(data ?? []).map((s) => <tr key={s.id} className={`border-t border-line ${s.active ? "" : "opacity-50"}`}><td className={td}>{s.name}</td><td className={td} dir="ltr">{s.phone}</td><td className={td}>{s.notes}</td><td className={td}><Link href={`/admin/suppliers/${s.id}`} className="btn btn-secondary btn-sm">تعديل</Link></td></tr>)}
+            {(data ?? []).map((s) => <tr key={s.id} className={`border-t border-line ${s.active ? "" : "opacity-50"}`}><td className={td}>{s.name}</td><td className={td}><span dir="ltr">{s.phone}</span></td><td className={td}>{s.notes}</td><td className={td}><Link href={`/admin/suppliers/${s.id}`} className="btn btn-secondary btn-sm">تعديل</Link></td></tr>)}
             {!data?.length && <tr><td colSpan={4} className="p-6 text-center text-muted">ما في موردين بعد</td></tr>}
           </tbody></table>
       </Card>

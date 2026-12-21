@@ -36,7 +36,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             {list.map((r) => (
               <tr key={r.variant_id} className="border-t border-line">
                 <td className={td}>{r.product_variants.products.name_ar} · {[r.product_variants.size, r.product_variants.color].filter(Boolean).join(" · ")}</td>
-                <td className={td} dir="ltr">{r.product_variants.barcode}</td>
+                <td className={td}><span dir="ltr">{r.product_variants.barcode}</span></td>
                 <td className={td}>{r.expected}</td>
                 <td className={td}>
                   {isOpen ? (

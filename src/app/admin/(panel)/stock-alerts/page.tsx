@@ -42,7 +42,7 @@ async function Content() {
               <tr key={r.id} className="border-t border-line">
                 <td className={td}>{name}</td>
                 <td className={td}>{r.customer_name ?? "-"}</td>
-                <td className={td} dir="ltr">{r.phone}</td>
+                <td className={td}><span dir="ltr">{r.phone}</span></td>
                 <td className={td}>{ready ? <b className="text-green-700">متوفر الآن · {fmtDateTime(r.available_at)}</b> : <span className="text-muted">بانتظار التوفر</span>}</td>
                 <td className={td}>
                   <div className="flex items-center gap-2">

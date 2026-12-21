@@ -14,7 +14,7 @@ async function Content() {
       <Card className="overflow-x-auto">
         <table className="w-full"><thead><tr><th className={th}>القسم</th><th className={th}>الرابط</th><th className={th}>الترتيب</th><th className={th} /></tr></thead>
           <tbody>{(data ?? []).map((c) => (
-            <tr key={c.id} className={`border-t border-line ${c.active ? "" : "opacity-50"}`}><td className={td}>{c.name_ar}</td><td className={td} dir="ltr">{c.slug}</td><td className={td}>{c.sort}</td>
+            <tr key={c.id} className={`border-t border-line ${c.active ? "" : "opacity-50"}`}><td className={td}>{c.name_ar}</td><td className={td}><span dir="ltr">{c.slug}</span></td><td className={td}>{c.sort}</td>
               <td className={td}><form action={toggleCategory}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="active" value={String(!c.active)} /><button className="underline">{c.active ? "إخفاء" : "إظهار"}</button></form></td></tr>))}</tbody></table>
       </Card>
       <Card title="قسم جديد">

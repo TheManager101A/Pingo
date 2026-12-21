@@ -22,11 +22,11 @@ export default async function OrdersPage() {
               <tr key={o.id} className="border-t border-line">
                 <td className={td}><Link className="font-bold text-brand" href={`/admin/orders/${o.id}`}>#{o.number}</Link></td>
                 <td className={td}>{o.customer_name}</td>
-                <td className={td} dir="ltr">{o.customer_phone}</td>
+                <td className={td}><span dir="ltr">{o.customer_phone}</span></td>
                 <td className={td}>{o.city}</td>
                 <td className={td}>{money(o.total)}</td>
                 <td className={td}><StatusBadge status={o.status} /></td>
-                <td className={td} dir="ltr">{new Date(o.created_at).toLocaleString("en-GB", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" })}</td>
+                <td className={td}><span dir="ltr">{new Date(o.created_at).toLocaleString("en-GB", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" })}</span></td>
               </tr>
             ))}
             {!data?.length && <tr><td colSpan={7} className="py-8 text-center text-muted">ما في طلبات لسا</td></tr>}
