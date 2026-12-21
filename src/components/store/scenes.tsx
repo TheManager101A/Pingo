@@ -101,53 +101,63 @@ function Lights() {
 }
 
 /** Top-down football pitch with real markings: mown stripes, boxes, arcs, spots, goals with nets, corner flags. */
-export function PitchSVG({ animate = false, className = "absolute inset-0 h-full w-full" }: { animate?: boolean; className?: string }) {
+export function PitchSVG({ animate = false, vertical = false, className = "absolute inset-0 h-full w-full" }: { animate?: boolean; vertical?: boolean; className?: string }) {
   const l = animate ? { className: "sc-line", pathLength: 1 } : {};
-  const line = { fill: "none", stroke: "#fff", strokeWidth: 3, strokeOpacity: 0.9, ...l } as const;
-  const stripes = Array.from({ length: 10 }, (_, i) => i);
+  const line = { fill: "none", stroke: "#fff", strokeWidth: 3, strokeOpacity: 0.92, strokeLinejoin: "round", ...l } as const;
+  const stripes = Array.from({ length: 11 }, (_, i) => i);
+  const id = vertical ? "pv" : "ph";
   return (
-    <svg aria-hidden="true" viewBox="0 0 1100 730" preserveAspectRatio="xMidYMid slice" className={className}>
+    <svg aria-hidden="true" viewBox={vertical ? "0 0 730 1100" : "0 0 1100 730"} preserveAspectRatio="xMidYMid slice" className={className}>
       <defs>
-        <radialGradient id="pitch-vig" cx="50%" cy="50%" r="75%">
-          <stop offset="55%" stopColor="#000" stopOpacity="0" />
-          <stop offset="100%" stopColor="#04210f" stopOpacity=".45" />
+        <radialGradient id={`${id}-vig`} cx="50%" cy="45%" r="78%">
+          <stop offset="50%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#03180b" stopOpacity=".55" />
         </radialGradient>
-        <pattern id="pitch-net" width="7" height="7" patternUnits="userSpaceOnUse">
+        <radialGradient id={`${id}-light`} cx="50%" cy="0%" r="85%">
+          <stop offset="0%" stopColor="#fff" stopOpacity=".38" />
+          <stop offset="60%" stopColor="#fff" stopOpacity=".04" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`${id}-tex`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9 .12" numOctaves="2" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 .12  0 0 0 0 0  0 0 0 .55 -.12" />
+        </filter>
+        <pattern id={`${id}-net`} width="7" height="7" patternUnits="userSpaceOnUse">
           <path d="M0 0h7M0 0v7" stroke="#fff" strokeOpacity=".55" strokeWidth=".8" />
         </pattern>
-        <pattern id="pitch-grain" width="4" height="9" patternUnits="userSpaceOnUse">
-          <rect width="1" height="5" fill="#fff" opacity=".05" />
-        </pattern>
       </defs>
-      <rect width="1100" height="730" fill="#1f7a35" />
-      {stripes.map((i) => (
-        <rect key={i} x={25 + i * 105} y="0" width="105" height="730" fill={i % 2 ? "#2e9743" : "#27883b"} />
-      ))}
-      <rect width="1100" height="730" fill="url(#pitch-grain)" />
-      <rect width="1100" height="730" fill="url(#pitch-vig)" />
-      {/* touchlines, halfway line, centre circle + spot */}
-      <rect x="25" y="25" width="1050" height="680" {...line} />
-      <path d="M550 25v680" {...line} />
-      <circle cx="550" cy="365" r="91.5" {...line} />
-      <circle cx="550" cy="365" r="5" fill="#fff" fillOpacity=".9" />
-      {/* penalty areas, six-yard boxes, spots, D arcs */}
-      <path d="M25 163.5h165v403H25zM1075 163.5H910v403h165z" {...line} />
-      <path d="M25 273.5h55v183H25zM1075 273.5h-55v183h55z" {...line} />
-      <circle cx="135" cy="365" r="4.5" fill="#fff" fillOpacity=".9" />
-      <circle cx="965" cy="365" r="4.5" fill="#fff" fillOpacity=".9" />
-      <path d="M190 291.9A91.5 91.5 0 0 1 190 438.1M910 291.9A91.5 91.5 0 0 0 910 438.1" {...line} />
-      {/* corner arcs */}
-      <path d="M25 35a10 10 0 0 0 10-10M1065 25a10 10 0 0 0 10 10M25 695a10 10 0 0 1 10 10M1065 705a10 10 0 0 1 10-10" {...line} strokeWidth="2.5" />
-      {/* goals with nets */}
-      <rect x="3" y="328.5" width="22" height="73" fill="url(#pitch-net)" stroke="#fff" strokeWidth="3" />
-      <rect x="1075" y="328.5" width="22" height="73" fill="url(#pitch-net)" stroke="#fff" strokeWidth="3" />
-      {/* corner flags */}
-      {[[25, 25], [1075, 25], [25, 705], [1075, 705]].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <path d={`M${x} ${y}v-14`} stroke="#fff" strokeWidth="2" />
-          <path d={`M${x} ${y - 14}l${x < 500 ? 10 : -10} 4l${x < 500 ? -10 : 10} 4z`} fill="#f0953a" />
-        </g>
-      ))}
+      <g transform={vertical ? "translate(730 0) rotate(90)" : undefined}>
+        <rect width="1100" height="730" fill="#1c6f31" />
+        {stripes.map((i) => (
+          <rect key={i} x={i * 100 - 25} y="0" width="100" height="730" fill={i % 2 ? "#2f9a45" : "#25863a"} />
+        ))}
+        <rect width="1100" height="730" filter={`url(#${id}-tex)`} opacity=".7" />
+        {/* touchlines, halfway line, centre circle + spot */}
+        <rect x="25" y="25" width="1050" height="680" {...line} />
+        <path d="M550 25v680" {...line} />
+        <circle cx="550" cy="365" r="91.5" {...line} />
+        <circle cx="550" cy="365" r="5" fill="#fff" fillOpacity=".92" />
+        {/* penalty areas, six-yard boxes, spots, D arcs */}
+        <path d="M25 163.5h165v403H25zM1075 163.5H910v403h165z" {...line} />
+        <path d="M25 273.5h55v183H25zM1075 273.5h-55v183h55z" {...line} />
+        <circle cx="135" cy="365" r="4.5" fill="#fff" fillOpacity=".92" />
+        <circle cx="965" cy="365" r="4.5" fill="#fff" fillOpacity=".92" />
+        <path d="M190 291.9A91.5 91.5 0 0 1 190 438.1M910 291.9A91.5 91.5 0 0 0 910 438.1" {...line} />
+        {/* corner arcs */}
+        <path d="M25 35a10 10 0 0 0 10-10M1065 25a10 10 0 0 0 10 10M25 695a10 10 0 0 1 10 10M1065 705a10 10 0 0 1 10-10" {...line} strokeWidth="2.5" />
+        {/* goals with nets */}
+        <rect x="3" y="328.5" width="22" height="73" fill={`url(#${id}-net)`} stroke="#fff" strokeWidth="3" />
+        <rect x="1075" y="328.5" width="22" height="73" fill={`url(#${id}-net)`} stroke="#fff" strokeWidth="3" />
+        {/* corner flags */}
+        {[[25, 25], [1075, 25], [25, 705], [1075, 705]].map(([x, y]) => (
+          <g key={`${x}-${y}`}>
+            <path d={`M${x} ${y}v-14`} stroke="#fff" strokeWidth="2" />
+            <path d={`M${x} ${y - 14}l${x < 500 ? 10 : -10} 4l${x < 500 ? -10 : 10} 4z`} fill="#f0953a" />
+          </g>
+        ))}
+      </g>
+      <rect width="100%" height="100%" fill={`url(#${id}-light)`} />
+      <rect width="100%" height="100%" fill={`url(#${id}-vig)`} />
     </svg>
   );
 }
