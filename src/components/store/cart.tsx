@@ -18,9 +18,9 @@ export function CartButton({ className }: { className: string }) {
   const { count } = useCart();
   const t = useT();
   return (
-    <button aria-label={t("السلة", "Cart")} onClick={() => cartStore.setOpen(true)} className={`${className} relative`}>
+    <button aria-label={t("السلة", "Cart")} onClick={() => cartStore.setOpen(true)} data-cart-btn className={`${className} relative`}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 016 0v2" /></svg>
-      <span className="absolute start-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold text-ink">
+      <span key={count} className="sc-bump absolute start-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold text-ink">
         {count}
       </span>
     </button>

@@ -12,8 +12,8 @@ const money = (v: number) => `₪ ${new Intl.NumberFormat("en-US", { maximumFrac
 const field =
   "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none transition focus:border-brand";
 
-export function CheckoutForm({ deliveryFee = 0 }: { deliveryFee?: number }) {
-  const { items, subtotal } = useCart();
+export function CheckoutForm({ deliveryFee: baseFee = 0, offers }: { deliveryFee?: number; offers?: { freeOver: number; qtyMin: number; qtyPercent: number } }) {
+  const { items, subtotal, count } = useCart();
   const t = useT();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
 
@@ -27,6 +27,10 @@ export function CheckoutForm({ deliveryFee = 0 }: { deliveryFee?: number }) {
     );
   }
 
+  const o = offers ?? { freeOver: 0, qtyMin: 0, qtyPercent: 0 };
+  const discount = o.qtyMin > 0 && o.qtyPercent > 0 && count >= o.qtyMin ? Math.round(subtotal * Math.min(o.qtyPercent, 90)) / 100 : 0;
+  const freeShip = o.freeOver > 0 && subtotal - discount >= o.freeOver;
+  const deliveryFee = freeShip ? 0 : baseFee;
   const v = state.values ?? {};
   return (
     <form action={action} className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
@@ -69,8 +73,11 @@ export function CheckoutForm({ deliveryFee = 0 }: { deliveryFee?: number }) {
         </ul>
         <dl className="mt-4 flex flex-col gap-2">
           <div className="flex justify-between"><dt>{t("المجموع", "Subtotal")}</dt><dd className="font-bold">{money(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>{t("التوصيل", "Delivery")}</dt><dd className={deliveryFee > 0 ? "" : "text-muted"}>{deliveryFee > 0 ? money(deliveryFee) : t("يُحدد عند التأكيد", "Set on confirmation")}</dd></div>
-          {deliveryFee > 0 && <div className="flex justify-between text-lg"><dt>{t("الإجمالي", "Total")}</dt><dd className="font-extrabold">{money(subtotal + deliveryFee)}</dd></div>}
+          {discount > 0 && <div className="flex justify-between text-green-700"><dt>{t("خصم الكمية", "Quantity discount")} ({o.qtyPercent}%)</dt><dd className="font-bold">−{money(discount)}</dd></div>}
+          <div className="flex justify-between"><dt>{t("التوصيل", "Delivery")}</dt><dd className={deliveryFee > 0 ? "" : freeShip ? "font-bold text-green-700" : "text-muted"}>{freeShip ? t("مجاني", "Free") : deliveryFee > 0 ? money(deliveryFee) : t("يُحدد عند التأكيد", "Set on confirmation")}</dd></div>
+          {(deliveryFee > 0 || discount > 0 || freeShip) && <div className="flex justify-between text-lg"><dt>{t("الإجمالي", "Total")}</dt><dd className="font-extrabold">{money(subtotal - discount + deliveryFee)}</dd></div>}
+          {o.freeOver > 0 && !freeShip && <p className="rounded-xl bg-mist p-3 text-sm font-bold text-navy">{t(`أضف بقيمة ${money(o.freeOver - subtotal + discount)} للحصول على توصيل مجاني`, `Add ${money(o.freeOver - subtotal + discount)} more for free delivery`)}</p>}
+          {o.qtyMin > 0 && o.qtyPercent > 0 && count < o.qtyMin && <p className="rounded-xl bg-peach p-3 text-sm font-bold text-navy">{t(`اشترِ ${o.qtyMin} قطع أو أكثر واحصل على خصم ${o.qtyPercent}%`, `Buy ${o.qtyMin}+ items and get ${o.qtyPercent}% off`)}</p>}
           <div className="flex justify-between"><dt>{t("الدفع", "Payment")}</dt><dd className="font-bold">{t("عند الاستلام", "Cash on delivery")}</dd></div>
         </dl>
         {state.error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 font-bold text-red-700">{state.error}</p>}

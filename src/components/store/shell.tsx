@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { T } from "@/lib/i18n";
 import { getStoreSettings } from "@/lib/settings";
 import { Footer, Header, WhatsAppFab } from "./chrome";
+import { Toaster } from "./fx";
 import { PageBackdrop } from "./page-backdrop";
 
 async function Whats() {
@@ -16,6 +17,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
       <Header />
       <main>{children}</main>
       <Footer />
+      <Toaster />
       <Suspense fallback={null}><Whats /></Suspense>
     </>
   );

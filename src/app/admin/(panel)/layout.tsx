@@ -9,6 +9,7 @@ const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin", label: "لوحة التحكم", roles: ["owner", "accountant"] },
   { href: "/admin/orders", label: "الطلبات", roles: ["owner", "accountant"] },
   { href: "/admin/products", label: "المخزون", roles: ["accountant"] },
+  { href: "/admin/stock-alerts", label: "تنبيهات التوفر", roles: ["owner", "accountant"] },
   { href: "/admin/invoices", label: "الفواتير", roles: ["owner", "accountant"] },
   { href: "/admin/pos", label: "نقطة البيع", roles: ["owner", "cashier"] },
   { href: "/admin/cash", label: "الصندوق", roles: ["owner", "cashier"] },

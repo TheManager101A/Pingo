@@ -4,6 +4,7 @@ import type { Banner } from "@/lib/settings";
 import { CATEGORY_TILES } from "@/lib/catalog";
 import { T } from "@/lib/i18n";
 import { Hanger, SectionTitle } from "./brand";
+import { Reveal } from "./reveal";
 
 export function Marquee() {
   return (
@@ -25,16 +26,17 @@ export function CategoryTiles() {
       <SectionTitle><T ar="تصفح التصنيفات" en="Browse categories" /></SectionTitle>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
         {CATEGORY_TILES.map((c, i) => (
+          <Reveal key={c.href} delay={i * 70}>
           <Link
-            key={c.href}
             href={c.href}
-            className={`group flex flex-col items-center gap-3.5 rounded-[28px] p-3.5 pb-5 transition hover:-translate-y-1 ${i % 2 ? "bg-peach" : "bg-mist"}`}
+            className={`group flex flex-col items-center gap-3.5 rounded-[28px] p-3.5 pb-5 transition hover:-translate-y-1 hover:shadow-lg ${i % 2 ? "bg-peach" : "bg-mist"}`}
           >
-            <div className="flex aspect-square w-full items-center justify-center rounded-[20px] bg-white text-sky">
-              <Hanger className="h-12 w-14" strokeWidth={4} />
+            <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[20px] bg-white text-sky">
+              <Hanger className="h-12 w-14 transition-transform duration-300 group-hover:scale-125" strokeWidth={4} />
             </div>
             <span className="text-center text-[17px] font-bold text-ink"><T ar={c.label} en={c.en} /></span>
           </Link>
+          </Reveal>
         ))}
       </div>
     </section>

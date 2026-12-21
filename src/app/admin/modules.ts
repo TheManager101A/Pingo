@@ -255,6 +255,10 @@ export async function saveSettings(_p: FS, fd: FormData): Promise<FS> {
   const db = await createServerSupabase();
   const rows = [
     { key: "delivery_fee", value: Math.max(0, num(fd, "delivery_fee") || 0) },
+    { key: "free_delivery_over", value: Math.max(0, num(fd, "free_delivery_over") || 0) },
+    { key: "qty_discount_min", value: Math.max(0, Math.floor(num(fd, "qty_discount_min") || 0)) },
+    { key: "qty_discount_percent", value: Math.min(90, Math.max(0, num(fd, "qty_discount_percent") || 0)) },
+    { key: "offer_ends", value: localToISO(str(fd, "offer_ends")) ?? "" },
     { key: "whatsapp", value: str(fd, "whatsapp") },
     { key: "store_phone", value: str(fd, "store_phone") },
     { key: "privacy_policy", value: String(fd.get("privacy_policy") ?? "") },
@@ -401,4 +405,14 @@ export async function toggleStaff(fd: FormData) {
   const db = await createServerSupabase();
   await db.from("staff").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
   revalidatePath("/admin/staff");
+}
+
+export async function markStockAlertNotified(_p: FS, fd: FormData): Promise<FS> {
+  await guard(["owner", "accountant"]);
+  const id = str(fd, "id");
+  const db = await createServerSupabase();
+  const { error } = await db.from("stock_alerts").update({ notified_at: new Date().toISOString() }).eq("id", id);
+  if (error) return fail(error);
+  revalidatePath("/admin/stock-alerts");
+  return { ok: "تم" };
 }

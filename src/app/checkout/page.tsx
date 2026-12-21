@@ -8,8 +8,8 @@ import { PageTitle, StoreShell } from "@/components/store/shell";
 export const metadata: Metadata = { title: "إتمام الطلب | Pingo" };
 
 async function Form() {
-  const { deliveryFee } = await getStoreSettings();
-  return <CheckoutForm deliveryFee={deliveryFee} />;
+  const { deliveryFee, offers } = await getStoreSettings();
+  return <CheckoutForm deliveryFee={deliveryFee} offers={offers} />;
 }
 
 export default function CheckoutPage() {

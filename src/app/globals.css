@@ -234,3 +234,21 @@ button {
 .sc-pa { animation: sc-pose .34s steps(1) infinite; }
 .sc-pb { animation: sc-pose2 .34s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .sc-runner, .sc-runner > svg, .sc-pa, .sc-pb, .sc-bob, .sc-page { animation: none !important; } .sc-runner { transform: translateX(30vw); } .sc-pb { opacity: 0; } }
+
+/* ───────── storefront micro-interactions ───────── */
+.sc-reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease-out, transform .7s cubic-bezier(.2,.8,.2,1); }
+.sc-reveal.is-in { opacity: 1; transform: none; }
+@keyframes sc-toast-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+.sc-toast { animation: sc-toast-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes sc-bump { 0% { transform: scale(1); } 40% { transform: scale(1.6); } 100% { transform: scale(1); } }
+.sc-bump { animation: sc-bump .45s ease-out; }
+@keyframes sc-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.sc-pop { animation: sc-pop .4s ease-out; }
+@keyframes sc-modal { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.sc-modal { animation: sc-modal .3s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes sc-skel { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.sc-skeleton { background: linear-gradient(90deg, #eaf3f9 25%, #f7fbfe 50%, #eaf3f9 75%) 0 0 / 200% 100%; animation: sc-skel 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-reveal { opacity: 1; transform: none; transition: none; }
+  .sc-toast, .sc-bump, .sc-pop, .sc-modal, .sc-skeleton { animation: none !important; }
+}

@@ -8,12 +8,17 @@ type ListRow = {
   name_ar: string;
   name_en: string | null;
   is_new: boolean;
-  product_variants: { price: number; sale_price: number | null; active: boolean }[];
+  brand: string | null;
+  created_at: string | null;
+  product_variants: {
+    id: string; size: string | null; color: string | null; color_hex: string | null;
+    price: number; sale_price: number | null; stock: number; active: boolean;
+  }[];
   product_images: { url: string; sort: number }[];
 };
 
 const LIST_SELECT =
-  "id, slug, name_ar, name_en, is_new, product_variants(price, sale_price, active), product_images(url, sort)";
+  "id, slug, name_ar, name_en, is_new, brand, created_at, product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, sort)";
 
 function toCard(p: ListRow): StoreProduct {
   const variants = p.product_variants.filter((v) => v.active);
@@ -31,6 +36,18 @@ function toCard(p: ListRow): StoreProduct {
     salePrice: price !== null && base !== null && price < base ? base : null,
     isNew: p.is_new,
     image: images[0]?.url ?? null,
+    images: images.map((i) => i.url),
+    brand: p.brand,
+    createdAt: p.created_at,
+    variants: variants.map((v) => ({
+      id: v.id,
+      size: v.size,
+      color: v.color,
+      colorHex: v.color_hex,
+      price: Number(v.price),
+      salePrice: v.sale_price === null ? null : Number(v.sale_price),
+      stock: v.stock,
+    })),
   };
 }
 
@@ -177,7 +194,7 @@ export async function searchProducts(term: string): Promise<StoreProduct[]> {
     .from("products")
     .select(LIST_SELECT)
     .eq("status", "published")
-    .or(`name_ar.ilike.%${safe}%,name_en.ilike.%${safe}%`)
+    .or(`name_ar.ilike.%${safe}%,name_en.ilike.%${safe}%,brand.ilike.%${safe}%`)
     .limit(40);
   return ((data ?? []) as unknown as ListRow[]).map(toCard);
 }
@@ -188,5 +205,18 @@ export async function getProductsByIds(ids: string[]): Promise<StoreProduct[]> {
   const db = createPublicClient();
   if (!db || !ids.length) return [];
   const { data } = await db.from("products").select(LIST_SELECT).eq("status", "published").in("id", ids.slice(0, 100));
+  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+}
+
+
+/** "Complete your look": real products from other categories (falls back to anything else published). */
+export async function getComplementaryProducts(categoryId: string | null, excludeId: string): Promise<StoreProduct[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = createPublicClient();
+  if (!db) return [];
+  let q = db.from("products").select(LIST_SELECT).eq("status", "published").neq("id", excludeId).limit(4);
+  if (categoryId) q = q.neq("category_id", categoryId);
+  const { data } = await q;
   return ((data ?? []) as unknown as ListRow[]).map(toCard);
 }

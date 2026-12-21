@@ -4,13 +4,15 @@ import { T } from "@/lib/i18n";
 import { ProductRow } from "@/components/store/product";
 import { ProductView } from "@/components/store/product-view";
 import { StoreShell } from "@/components/store/shell";
-import { getProduct, getRelatedProducts } from "@/lib/store";
+import { RecentlyViewed } from "@/components/store/recently-viewed";
+import { getComplementaryProducts, getProduct, getRelatedProducts } from "@/lib/store";
 
 async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
   const related = await getRelatedProducts(product.category?.id ?? null, product.id);
+  const look = await getComplementaryProducts(product.category?.id ?? null, product.id);
   return (
     <>
       <ProductView product={product} />
@@ -19,6 +21,12 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
           <ProductRow title={<T ar="منتجات مشابهة" en="Related products" />} href={product.category ? `/c/${product.category.slug}` : "/shop"} products={related} />
         </div>
       )}
+      {look.length > 0 && (
+        <div className="pb-8">
+          <ProductRow title={<T ar="أكمل إطلالتك" en="Complete your look" />} href="/shop" products={look} />
+        </div>
+      )}
+      <div className="pb-16"><RecentlyViewed excludeId={product.id} /></div>
     </>
   );
 }

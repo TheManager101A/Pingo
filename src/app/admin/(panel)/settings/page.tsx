@@ -3,6 +3,7 @@ import { saveSettings } from "@/app/admin/modules";
 import { ActionForm, Field, inputCls } from "@/components/admin/action-form";
 import { Card } from "@/components/admin/bits";
 import { requireStaff } from "@/lib/auth";
+import { isoToLocal } from "@/lib/tz";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 async function Content() {
@@ -15,6 +16,10 @@ async function Content() {
     <Card className="max-w-2xl">
       <ActionForm action={saveSettings} label="حفظ الإعدادات">
         <Field label="رسوم التوصيل (₪)"><input name="delivery_fee" type="number" min={0} step="0.01" defaultValue={txt("delivery_fee") || 0} dir="ltr" className={inputCls} /></Field>
+        <Field label="توصيل مجاني للطلبات بقيمة (₪) فما فوق، 0 = معطّل"><input name="free_delivery_over" type="number" min={0} step="0.01" defaultValue={txt("free_delivery_over") || 0} dir="ltr" className={inputCls} /></Field>
+        <Field label="خصم الكمية: أقل عدد قطع، 0 = معطّل"><input name="qty_discount_min" type="number" min={0} step="1" defaultValue={txt("qty_discount_min") || 0} dir="ltr" className={inputCls} /></Field>
+        <Field label="خصم الكمية: النسبة %"><input name="qty_discount_percent" type="number" min={0} max={90} step="0.5" defaultValue={txt("qty_discount_percent") || 0} dir="ltr" className={inputCls} /></Field>
+        <Field label="ينتهي خصم الكمية بتاريخ (اختياري)"><input name="offer_ends" type="datetime-local" defaultValue={isoToLocal(txt("offer_ends") || null)} dir="ltr" className={inputCls} /></Field>
         <Field label="رقم واتساب (مع رمز الدولة، بدون +)"><input name="whatsapp" defaultValue={txt("whatsapp")} dir="ltr" placeholder="9705XXXXXXXX" className={inputCls} /></Field>
         <Field label="هاتف المتجر"><input name="store_phone" defaultValue={txt("store_phone")} dir="ltr" className={inputCls} /></Field>
         <Field label="سياسة الخصوصية"><textarea name="privacy_policy" rows={6} defaultValue={txt("privacy_policy")} className={inputCls} /></Field>

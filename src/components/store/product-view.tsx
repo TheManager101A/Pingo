@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useT } from "@/lib/i18n";
-import { cartStore } from "@/lib/cart-store";
+import { addWithFx } from "./fx";
+import { StockAlertForm } from "./stock-alert";
+import { RecordView } from "./recently-viewed";
 import { formatPrice, type ProductDetail } from "@/lib/catalog";
 import { Hanger } from "./brand";
 
@@ -30,6 +32,8 @@ export function ProductView({ product }: { product: ProductDetail }) {
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const [full, setFull] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const images = useMemo(() => {
@@ -46,11 +50,11 @@ export function ProductView({ product }: { product: ProductDetail }) {
   const hasSale = !!reference && price < (original ?? price);
   const discount = hasSale && original ? Math.round((1 - price / original) * 100) : null;
 
-  function add() {
+  function add(e: React.MouseEvent<HTMLButtonElement>) {
     if (sizes.length && !size) return setMsg({ ok: false, text: t("اختر المقاس أولاً", "Choose a size first") });
     if (!current) return setMsg({ ok: false, text: t("هذا الخيار غير متوفر", "This option is not available") });
     if (current.stock < qty) return setMsg({ ok: false, text: t("الكمية المطلوبة غير متوفرة", "Requested quantity is not available") });
-    cartStore.add(
+    addWithFx(
       {
         variantId: current.id,
         slug: product.slug,
@@ -62,6 +66,8 @@ export function ProductView({ product }: { product: ProductDetail }) {
         image: images[0]?.url ?? null,
       },
       qty,
+      e.currentTarget,
+      t("انضافت للسلة", "Added to cart"),
     );
     setMsg({ ok: true, text: t("انضافت للسلة", "Added to cart") });
   }
@@ -80,9 +86,14 @@ export function ProductView({ product }: { product: ProductDetail }) {
       </nav>
       <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
         <div>
-          <div className="relative aspect-[3/4] overflow-hidden rounded-[24px] bg-mist">
+          <div
+            className="relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-[24px] bg-mist"
+            onClick={() => images[active] && setFull(true)}
+            onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); }}
+            onMouseLeave={() => setZoom(null)}
+          >
             {images[active] ? (
-              <Image src={images[active].url} alt={pname} fill priority sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+              <Image src={images[active].url} alt={pname} fill priority sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-200 ease-out" style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} />
             ) : (
               <div className="flex h-full items-center justify-center text-sky"><Hanger className="h-20 w-24" strokeWidth={4} /></div>
             )}
@@ -140,7 +151,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
                   const v = variantFor(s);
                   const out = !v || v.stock <= 0;
                   return (
-                    <button key={s} disabled={out} aria-pressed={size === s} onClick={() => { setSize(s); setMsg(null); }} className={chip(size === s, out)}>
+                    <button key={s} disabled={!v} aria-pressed={size === s} onClick={() => { setSize(s); setMsg(null); }} className={chip(size === s, out && size !== s)}>
                       {s}
                     </button>
                   );
@@ -155,10 +166,14 @@ export function ProductView({ product }: { product: ProductDetail }) {
               <span className="w-6 text-center font-bold">{qty}</span>
               <button aria-label={t("زيادة", "Increase")} onClick={() => setQty(Math.min(20, qty + 1))} className="h-8 w-8 text-xl font-bold">+</button>
             </div>
-            <button onClick={add} className="btn btn-primary btn-lg flex-1">
+            <button onClick={add} disabled={!!current && current.stock <= 0} className="btn btn-primary btn-lg flex-1 disabled:opacity-50">
               {t("أضف إلى السلة", "Add to cart")}
             </button>
           </div>
+          {(() => {
+            const out = current ? current.stock <= 0 : sizes.length === 0 && product.variants.every((v) => v.stock <= 0);
+            return out && current ? <StockAlertForm variantId={current.id} /> : null;
+          })()}
           <p role="status" className={`min-h-6 font-bold ${msg?.ok ? "text-green-700" : "text-red-700"}`}>{msg?.text}</p>
 
           <ul className="flex flex-col gap-2 rounded-2xl bg-mist p-4 text-[15px]">
@@ -175,6 +190,21 @@ export function ProductView({ product }: { product: ProductDetail }) {
           )}
         </div>
       </div>
+      <RecordView id={product.id} />
+      {full && images[active] && (
+        <div role="dialog" aria-modal="true" className="sc-modal fixed inset-0 z-[90] flex items-center justify-center bg-navy/90 p-4" onClick={() => setFull(false)}>
+          <button aria-label={t("إغلاق", "Close")} className="absolute end-4 top-4 h-11 w-11 rounded-full bg-white text-2xl font-bold text-navy">×</button>
+          {images.length > 1 && (
+            <>
+              <button aria-label={t("السابق", "Previous")} onClick={(e) => { e.stopPropagation(); setActive((active - 1 + images.length) % images.length); }} className="absolute start-4 h-11 w-11 rounded-full bg-white text-2xl font-bold text-navy">‹</button>
+              <button aria-label={t("التالي", "Next")} onClick={(e) => { e.stopPropagation(); setActive((active + 1) % images.length); }} className="absolute end-4 h-11 w-11 rounded-full bg-white text-2xl font-bold text-navy" style={{ top: "50%" }}>›</button>
+            </>
+          )}
+          <div className="relative h-full w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
+            <Image src={images[active].url} alt={pname} fill sizes="100vw" className="object-contain" />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

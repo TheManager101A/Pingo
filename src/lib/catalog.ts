@@ -11,6 +11,11 @@ export type StoreProduct = {
   salePrice: number | null;
   isNew: boolean;
   image: string | null;
+  /** All product images in display order (first is the main one). */
+  images: string[];
+  brand: string | null;
+  createdAt: string | null;
+  variants: Variant[];
 };
 
 export type Variant = {

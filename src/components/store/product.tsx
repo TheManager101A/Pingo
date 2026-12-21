@@ -1,9 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { T } from "@/lib/i18n";
 import { formatPrice, type StoreProduct } from "@/lib/catalog";
 import { Hanger, SectionTitle } from "./brand";
+import { QuickView } from "./quick-view";
+import { Reveal } from "./reveal";
 import { WishlistButton } from "./wishlist-button";
+
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 
 function Placeholder({ ratio }: { ratio: string }) {
   return (
@@ -14,7 +21,7 @@ function Placeholder({ ratio }: { ratio: string }) {
 }
 
 const roundBtn =
-  "flex h-10 w-10 items-center justify-center rounded-full bg-white text-navy shadow-sm transition hover:bg-orange";
+  "flex h-10 w-10 items-center justify-center rounded-full bg-white text-navy shadow-sm transition hover:bg-orange hover:scale-110";
 
 export function ProductCard({
   product,
@@ -25,32 +32,52 @@ export function ProductCard({
   fallbackName?: string;
   rich?: boolean;
 }) {
+  const [quick, setQuick] = useState(false);
   const ratio = rich ? "aspect-[4/5]" : "aspect-square";
   const discount =
     product && product.salePrice && product.price
       ? Math.round((1 - product.price / product.salePrice) * 100)
       : null;
+  const soldOut = !!product && product.variants.length > 0 && product.variants.every((v) => v.stock <= 0);
+  const sizes = product
+    ? [...new Map(product.variants.filter((v) => v.size).map((v) => [v.size as string, 0])).keys()].map((s) => ({
+        s,
+        out: !product.variants.some((v) => v.size === s && v.stock > 0),
+      })).sort((a, b) => SIZE_ORDER.indexOf(a.s) - SIZE_ORDER.indexOf(b.s))
+    : [];
+  const second = product?.images[1];
   return (
-    <article className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition hover:shadow-lg">
-      <div className="relative">
+    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative overflow-hidden">
         {product?.image ? (
-          <Image src={product.image} alt={product.name} width={600} height={750} className={`w-full object-cover ${ratio}`} />
+          <Link href={`/p/${product.slug}`} aria-label={product.name} className="relative block">
+            <Image src={product.image} alt={product.name} width={600} height={750} className={`w-full object-cover transition duration-500 group-hover:scale-105 ${ratio} ${second ? "group-hover:opacity-0" : ""}`} />
+            {second && (
+              <Image src={second} alt="" width={600} height={750} className={`absolute inset-0 w-full object-cover opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-100 ${ratio}`} />
+            )}
+          </Link>
         ) : (
           <Placeholder ratio={ratio} />
         )}
-        {discount ? (
-          <span dir="ltr" className="absolute end-3 top-3 rounded-full bg-orange px-3 py-1 text-[13px] font-bold text-ink">
-            -{discount}%
-          </span>
-        ) : product?.isNew ? (
-          <span className="absolute end-3 top-3 rounded-full bg-orange px-3 py-1 text-[13px] font-bold text-ink"><T ar="جديد" en="New" /></span>
-        ) : null}
+        <div className="absolute end-3 top-3 flex flex-col items-end gap-1.5">
+          {discount ? (
+            <span dir="ltr" className="rounded-full bg-orange px-3 py-1 text-[13px] font-bold text-ink">-{discount}%</span>
+          ) : null}
+          {product?.isNew && (
+            <span className="rounded-full bg-navy px-3 py-1 text-[13px] font-bold text-white"><T ar="جديد" en="New" /></span>
+          )}
+          {soldOut && (
+            <span className="rounded-full bg-white px-3 py-1 text-[13px] font-bold text-navy ring-1 ring-line"><T ar="نفذت الكمية" en="Sold out" /></span>
+          )}
+        </div>
         {rich && (
           <div className="absolute start-2.5 top-2.5 flex flex-col gap-2">
             {product && <WishlistButton productId={product.id} className={roundBtn} />}
-            <button aria-label="نظرة سريعة" className={roundBtn}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-            </button>
+            {product && (
+              <button type="button" onClick={() => setQuick(true)} aria-label="نظرة سريعة / Quick view" className={roundBtn}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -64,15 +91,20 @@ export function ProductCard({
             <span className="text-[15px] text-muted line-through">{formatPrice(product.salePrice)}</span>
           )}
         </div>
+        {sizes.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" aria-label="المقاسات المتوفرة">
+            {sizes.map(({ s, out }) => (
+              <span key={s} className={`rounded-md border px-2 py-0.5 text-xs font-bold ${out ? "border-line text-muted/60 line-through" : "border-brand/40 text-navy"}`}>{s}</span>
+            ))}
+          </div>
+        )}
         {rich && (
-          <Link
-            href={product ? `/p/${product.slug}` : "#"}
-            className="btn btn-secondary mt-1"
-          >
+          <Link href={product ? `/p/${product.slug}` : "#"} className="btn btn-secondary mt-1">
             <T ar="اختر الخيارات" en="Select options" />
           </Link>
         )}
       </div>
+      {quick && product && <QuickView product={product} onClose={() => setQuick(false)} />}
     </article>
   );
 }
@@ -94,11 +126,17 @@ export function ProductRow({
 }) {
   return (
     <section className="mx-auto max-w-none px-4 pt-16 md:px-8 xl:px-14">
-      <SectionTitle href={href} linkLabel={linkLabel ?? <T ar="مشاهدة الكل" en="View all" />}>{title}</SectionTitle>
+      <Reveal>
+        <SectionTitle href={href} linkLabel={linkLabel ?? <T ar="مشاهدة الكل" en="View all" />}>{title}</SectionTitle>
+      </Reveal>
       <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4 2xl:grid-cols-5">
         {products.length
-          ? products.map((p) => <ProductCard key={p.id} product={p} rich={rich} />)
-          : PLACEHOLDER_NAMES.map((n) => <ProductCard key={n} fallbackName={n} rich={rich} />)}
+          ? products.map((p, i) => (
+              <Reveal key={p.id} delay={i * 80}><ProductCard product={p} rich={rich} /></Reveal>
+            ))
+          : PLACEHOLDER_NAMES.map((n, i) => (
+              <Reveal key={n} delay={i * 80}><ProductCard fallbackName={n} rich={rich} /></Reveal>
+            ))}
       </div>
     </section>
   );
