@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { CATEGORY_THEME, type SceneTheme } from "./scenes";
-import { F1Car, PitchSVG, Snow } from "./scenes";
+import { PitchSVG, Snow } from "./scenes";
+import { FormulaBackdrop } from "./formula-backdrop";
 
 /** Lets the home hero tell the page background which scene is showing. */
 let current: SceneTheme | null = null;
@@ -35,18 +36,9 @@ function Football() {
 
 function Formula() {
   return (
-    <div className="absolute inset-0 bg-gradient-to-b from-[#dcebf5] via-[#cfe3f0] to-[#b9d3e5]">
-      <div className="absolute inset-x-0 bottom-36 h-14 opacity-50 [background:radial-gradient(circle_at_8px_8px,#2a7aab_3px,transparent_4px)_0_0/16px_16px]" />
-      <div className="sc-tires opacity-70" style={{ bottom: "7.2rem" }} />
-      <div className="sc-track opacity-55" />
-      <div className="sc-loop">
-        <div className="sc-car" style={{ ["--lane" as string]: "2.8rem", animationDuration: "11s", opacity: 0.85 }}>
-          <F1Car />
-        </div>
-        <div className="sc-car" style={{ ["--lane" as string]: "1.6rem", animationDuration: "13s", animationDelay: "-5s", opacity: 0.85 }}>
-          <F1Car body="#f0953a" accent="#fff" />
-        </div>
-      </div>
+    <div className="absolute inset-0">
+      <FormulaBackdrop />
+      <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/30 to-white/55" />
     </div>
   );
 }
@@ -60,6 +52,10 @@ function Urban() {
 }
 
 /** Fixed, decorative page background that follows the section the visitor is in. */
+export function Backdrop({ theme }: { theme: SceneTheme }) {
+  return (<>{theme === "football" && <Football />}{theme === "formula" && <Formula />}{theme === "cotton" && <Winter />}{theme === "urban" && <Urban />}</>);
+}
+
 export function PageBackdrop() {
   const path = usePathname();
   const hero = useSyncExternalStore(sceneStore.subscribe, sceneStore.get, () => null);
