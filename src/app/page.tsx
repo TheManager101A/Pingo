@@ -39,7 +39,7 @@ async function HeroScenes() {
   const [formula, football] = await Promise.all([itemsOf("formula-tshirts"), itemsOf("player-version")]);
   const scenes: StageScene[] = [
     { key: "formula", tab: "فورميلا", tabEn: "Formula", title: "جكيتات فورميلا", titleEn: "Formula jackets", text: "جكيتات مطرزة بماركات السيارات. سرعة وستايل بكل غرزة.", textEn: "Embroidered jackets of the car brands. Speed and style in every stitch.", href: "/c/formula-tshirts", items: formula },
-    { key: "football", tab: "الملاعب", tabEn: "Football", title: "نسخة اللاعبين", titleEn: "Player version", text: "قمصان وأطقم الأندية والمنتخبات بنفس شكل الملعب.", textEn: "Club and national-team shirts and kits, just like on the pitch.", href: "/c/player-version", items: football },
+    { key: "football", tab: "الملاعب", tabEn: "Football", title: "نسخة اللاعبين", titleEn: "Player version", text: "قمصان وأطقم الأندية والمنتخبات", textEn: "Club and national-team shirts and kits", href: "/c/player-version", items: football },
     { key: "cotton", tab: "قطن شتوي", tabEn: "Winter cotton", title: "هوديز قطن", titleEn: "Cotton hoodies", text: "دفا الشتا بروح الملعب. قطن ثقيل وقصّات مريحة.", textEn: "Winter warmth with a football soul. Heavy cotton, relaxed fits.", href: "/c/cotton-tshirts", items: COTTON_SHOWCASE },
   ];
   return <HeroStage scenes={scenes} />;
