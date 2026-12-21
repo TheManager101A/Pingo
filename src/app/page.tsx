@@ -1,4 +1,6 @@
 import { ProductRow } from "@/components/store/product";
+import { HeroCampaigns } from "@/components/store/hero-campaign";
+import { getHeroCampaigns } from "@/lib/hero";
 import { HeroStage, type StageItem, type StageScene } from "@/components/store/hero-stage";
 import { CategoryTiles, Marquee, PromoBanners, ValueStrip } from "@/components/store/sections";
 import { StoreShell } from "@/components/store/shell";
@@ -32,6 +34,8 @@ async function itemsOf(slug: string): Promise<StageItem[]> {
 }
 
 async function HeroScenes() {
+  const campaigns = await getHeroCampaigns();
+  if (campaigns.length) return <HeroCampaigns campaigns={campaigns} />;
   const [formula, football] = await Promise.all([itemsOf("formula-tshirts"), itemsOf("player-version")]);
   const scenes: StageScene[] = [
     { key: "formula", tab: "فورميلا", tabEn: "Formula", title: "جكيتات فورميلا", titleEn: "Formula jackets", text: "جكيتات مطرزة بماركات السيارات. سرعة وستايل بكل غرزة.", textEn: "Embroidered jackets of the car brands. Speed and style in every stitch.", href: "/c/formula-tshirts", items: formula },

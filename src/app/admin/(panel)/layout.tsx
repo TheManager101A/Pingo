@@ -24,6 +24,7 @@ const NAV: { href: string; label: string; roles: Role[] }[] = [
 const STORE_NAV = [
   { href: "/admin/products", label: "المنتجات والأسعار" },
   { href: "/admin/categories", label: "الأقسام" },
+  { href: "/admin/hero", label: "حملات الصفحة الرئيسية" },
   { href: "/admin/banners", label: "البانرات" },
   { href: "/admin/settings", label: "إعدادات المتجر" },
 ];

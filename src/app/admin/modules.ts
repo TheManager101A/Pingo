@@ -416,3 +416,62 @@ export async function markStockAlertNotified(_p: FS, fd: FormData): Promise<FS> 
   revalidatePath("/admin/stock-alerts");
   return { ok: "تم" };
 }
+
+/* ---------- hero campaigns (owner) ---------- */
+const safeUrl = (v: string) => (v === "" || v.startsWith("/") && !v.startsWith("//") || /^https:\/\//.test(v) ? v : null);
+
+export async function saveHero(_p: FS, fd: FormData): Promise<FS> {
+  await guard(["owner"]);
+  const id = str(fd, "id");
+  const db = await createServerSupabase();
+  const row: Record<string, unknown> = {
+    title_ar: str(fd, "title_ar") || null, title_en: str(fd, "title_en") || null,
+    subtitle_ar: str(fd, "subtitle_ar") || null, subtitle_en: str(fd, "subtitle_en") || null,
+    description_ar: str(fd, "description_ar") || null, description_en: str(fd, "description_en") || null,
+    cta1_text_ar: str(fd, "cta1_text_ar") || null, cta1_text_en: str(fd, "cta1_text_en") || null,
+    cta2_text_ar: str(fd, "cta2_text_ar") || null, cta2_text_en: str(fd, "cta2_text_en") || null,
+    active: str(fd, "active") === "on",
+    sort: Math.floor(num(fd, "sort")) || 0,
+  };
+  for (const [k, f] of [["cta1_url", "cta1_url"], ["cta2_url", "cta2_url"]] as const) {
+    const u = safeUrl(str(fd, f));
+    if (u === null) return { error: "الرابط لازم يبدأ بـ / أو https://" };
+    row[k] = u || null;
+  }
+  if ((row.cta1_text_ar || row.cta1_text_en) && !row.cta1_url) return { error: "اكتب رابط الزر الأول" };
+  if ((row.cta2_text_ar || row.cta2_text_en) && !row.cta2_url) return { error: "اكتب رابط الزر الثاني" };
+  const starts = localToISO(str(fd, "starts_at")), ends = localToISO(str(fd, "ends_at"));
+  if (str(fd, "starts_at") && !starts) return { error: "تاريخ البداية غير صحيح" };
+  if (str(fd, "ends_at") && !ends) return { error: "تاريخ النهاية غير صحيح" };
+  if (starts && ends && ends <= starts) return { error: "تاريخ النهاية لازم يكون بعد البداية" };
+  row.starts_at = starts; row.ends_at = ends;
+
+  for (const [field, col, required] of [["file", "image_url", !id], ["file_mobile", "image_mobile_url", false]] as const) {
+    const f = fd.get(field);
+    if (f instanceof File && f.size > 0) {
+      const bad = imageError(f);
+      if (bad) return { error: bad };
+      const up = await storeImage(db, f, "hero");
+      if (!up.url) return { error: up.error };
+      row[col] = up.url;
+    } else if (required) return { error: "اختر صورة الحملة الرئيسية" };
+  }
+  if (id && str(fd, "remove_mobile") === "on") row.image_mobile_url = null;
+  const { error } = id ? await db.from("hero_campaigns").update(row).eq("id", id) : await db.from("hero_campaigns").insert(row);
+  if (error) return fail(error);
+  revalidatePath("/admin/hero");
+  revalidatePath("/", "layout");
+  return { ok: id ? "تم حفظ الحملة" : "تمت إضافة الحملة" };
+}
+
+export async function deleteHero(fd: FormData) {
+  await guard(["owner"]);
+  const db = await createServerSupabase();
+  const { data: h } = await db.from("hero_campaigns").select("image_url, image_mobile_url").eq("id", str(fd, "id")).maybeSingle();
+  const marker = "/object/public/products/";
+  const paths = [h?.image_url, h?.image_mobile_url].filter((u): u is string => !!u && u.includes(marker)).map((u) => decodeURIComponent(u.split(marker)[1]));
+  if (paths.length) await db.storage.from("products").remove(paths);
+  await db.from("hero_campaigns").delete().eq("id", str(fd, "id"));
+  revalidatePath("/admin/hero");
+  revalidatePath("/", "layout");
+}
