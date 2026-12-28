@@ -20,7 +20,7 @@ async function Content() {
   const [{ data }, { data: cats }, { data: prods }, { data: st }] = await Promise.all([
     db.from("offers").select("id, name, percent, scope, category_id, active, starts_at, ends_at, offer_products(product_id)").order("created_at", { ascending: false }),
     db.from("categories").select("id, name_ar").order("sort"),
-    db.from("products").select("id, name_ar").eq("status", "published").order("name_ar"),
+    db.from("products").select("id, name_ar").eq("status", "published").order("name_ar").limit(5000),
     db.from("settings").select("key, value").in("key", ["qty_discount_min", "qty_discount_percent", "offer_ends"]),
   ]);
   const rows = (data ?? []) as unknown as Row[];
