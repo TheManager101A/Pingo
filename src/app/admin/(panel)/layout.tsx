@@ -27,6 +27,7 @@ const STORE_NAV = [
   { href: "/admin/hero", label: "حملات الصفحة الرئيسية" },
   { href: "/admin/banners", label: "البانرات" },
   { href: "/admin/settings", label: "إعدادات المتجر" },
+  { href: "/admin/offers", label: "العروضات" },
 ];
 
 async function Shell({ children }: { children: React.ReactNode }) {

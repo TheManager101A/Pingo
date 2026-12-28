@@ -22,13 +22,18 @@ const TikTok = () => (
   </svg>
 );
 
-const FB = "https://www.facebook.com/pinnggoo";
-const IG = "https://www.instagram.com/pingo_tshirt";
+export type SocialLinks = { facebook: string; instagram: string; tiktok: string };
+export const DEFAULT_SOCIAL: SocialLinks = { facebook: "https://www.facebook.com/pinnggoo", instagram: "https://www.instagram.com/pingo_tshirt", tiktok: "" };
+
+function SocialIcons({ social, btn }: { social: SocialLinks; btn: string }) {
+  const a = (href: string, label: string, icon: React.ReactNode) => href ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={btn}>{icon}</a> : null;
+  return <>{a(social.facebook, "Facebook", <Facebook />)}{a(social.instagram, "Instagram", <Instagram />)}{a(social.tiktok, "TikTok", <TikTok />)}</>;
+}
 
 const iconBtn =
   "flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 sm:h-11 sm:w-11";
 
-export function Header() {
+export function Header({ social = DEFAULT_SOCIAL }: { social?: SocialLinks }) {
   return (
     <header className="sticky top-0 z-30 bg-brand shadow-sm">
       <div className="mx-auto flex h-16 max-w-none items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-4 md:px-8 xl:px-14">
@@ -42,9 +47,7 @@ export function Header() {
         </nav>
         <div className="flex items-center">
           <div className="me-1 hidden items-center text-white 2xl:flex">
-            <a href={FB} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={iconBtn}><Facebook /></a>
-            <a href={IG} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={iconBtn}><Instagram /></a>
-            <a href="#" aria-label="TikTok" className={iconBtn}><TikTok /></a>
+            <SocialIcons social={social} btn={iconBtn} />
           </div>
           <div className="me-1 hidden text-sm text-white sm:me-3 sm:block"><LangSwitch /></div>
           <Link href="/search" aria-label="بحث" className={iconBtn}>
@@ -76,7 +79,7 @@ export function Header() {
   );
 }
 
-export function Footer() {
+export function Footer({ social = DEFAULT_SOCIAL }: { social?: SocialLinks }) {
   const col = "flex flex-col gap-2.5 text-[15px]";
   const title = "text-[17px] font-bold";
   return (
@@ -86,9 +89,7 @@ export function Footer() {
           <Logo rounded />
           <p dir="ltr" className="font-display text-xl font-semibold ltr:text-left rtl:text-right">Your Mood.. Your Shirt</p>
           <div className="flex gap-1">
-            <a href={FB} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Facebook /></a>
-            <a href={IG} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><Instagram /></a>
-            <a href="#" aria-label="TikTok" className="flex h-10 w-10 items-center justify-center rounded-full bg-navy"><TikTok /></a>
+            <SocialIcons social={social} btn="flex h-10 w-10 items-center justify-center rounded-full bg-navy" />
           </div>
         </div>
         <div className={`${col} min-w-[min(10rem,100%)] flex-1`}>
@@ -118,10 +119,10 @@ export function Footer() {
   );
 }
 
-export function WhatsAppFab({ number }: { number?: string }) {
+export function WhatsAppFab({ url }: { url: string }) {
   return (
     <a
-      href={`https://wa.me/${number}`}
+      href={url}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="تواصل عبر واتساب"

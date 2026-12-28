@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/store/checkout-form";
 import { Suspense } from "react";
-import { getStoreSettings } from "@/lib/settings";
+import { getDeliveryZones, getStoreSettings } from "@/lib/settings";
 import { T } from "@/lib/i18n";
 import { PageTitle, StoreShell } from "@/components/store/shell";
 
 export const metadata: Metadata = { title: "إتمام الطلب | Pingo" };
 
 async function Form() {
-  const { deliveryFee, offers } = await getStoreSettings();
-  return <CheckoutForm deliveryFee={deliveryFee} offers={offers} />;
+  const [{ deliveryFee, offers }, zones] = await Promise.all([getStoreSettings(), getDeliveryZones()]);
+  return <CheckoutForm deliveryFee={deliveryFee} offers={offers} zones={zones} />;
 }
 
 export default function CheckoutPage() {

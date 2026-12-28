@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { saveSettings } from "@/app/admin/modules";
 import { ActionForm, Field, inputCls } from "@/components/admin/action-form";
 import { Card } from "@/components/admin/bits";
+import { SettingsTabs } from "@/components/admin/settings-tabs";
 import { requireStaff } from "@/lib/auth";
-import { isoToLocal } from "@/lib/tz";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 async function Content() {
@@ -13,21 +13,28 @@ async function Content() {
   const s = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   const txt = (k: string) => (typeof s[k] === "string" ? (s[k] as string) : s[k] == null ? "" : String(s[k]));
   return (
-    <Card className="max-w-2xl">
+    <Card className="max-w-3xl">
       <ActionForm action={saveSettings} label="حفظ الإعدادات">
-        <Field label="رسوم التوصيل (₪)"><input name="delivery_fee" type="number" min={0} step="0.01" defaultValue={txt("delivery_fee") || 0} dir="ltr" className={inputCls} /></Field>
-        <Field label="توصيل مجاني للطلبات بقيمة (₪) فما فوق، 0 = معطّل"><input name="free_delivery_over" type="number" min={0} step="0.01" defaultValue={txt("free_delivery_over") || 0} dir="ltr" className={inputCls} /></Field>
-        <Field label="خصم الكمية: أقل عدد قطع، 0 = معطّل"><input name="qty_discount_min" type="number" min={0} step="1" defaultValue={txt("qty_discount_min") || 0} dir="ltr" className={inputCls} /></Field>
-        <Field label="خصم الكمية: النسبة %"><input name="qty_discount_percent" type="number" min={0} max={90} step="0.5" defaultValue={txt("qty_discount_percent") || 0} dir="ltr" className={inputCls} /></Field>
-        <Field label="ينتهي خصم الكمية بتاريخ (اختياري)"><input name="offer_ends" type="datetime-local" defaultValue={isoToLocal(txt("offer_ends") || null)} dir="ltr" className={inputCls} /></Field>
-        <Field label="رقم واتساب (مع رمز الدولة، بدون +)"><input name="whatsapp" defaultValue={txt("whatsapp")} dir="ltr" placeholder="9705XXXXXXXX" className={inputCls} /></Field>
-        <Field label="هاتف المتجر"><input name="store_phone" defaultValue={txt("store_phone")} dir="ltr" className={inputCls} /></Field>
-        <Field label="سياسة الخصوصية"><textarea name="privacy_policy" rows={6} defaultValue={txt("privacy_policy")} className={inputCls} /></Field>
-        <Field label="سياسة الإرجاع والاستبدال"><textarea name="refund_policy" rows={6} defaultValue={txt("refund_policy")} className={inputCls} /></Field>
+        <h2 className="font-display text-2xl font-extrabold text-navy">التواصل والسوشال ميديا</h2>
+        <Field label="رابط فيسبوك"><input name="facebook" dir="ltr" placeholder="https://www.facebook.com/..." defaultValue={txt("facebook")} className={inputCls} /></Field>
+        <Field label="رابط إنستغرام"><input name="instagram" dir="ltr" placeholder="https://www.instagram.com/..." defaultValue={txt("instagram")} className={inputCls} /></Field>
+        <Field label="رابط تيك توك"><input name="tiktok" dir="ltr" placeholder="https://www.tiktok.com/@..." defaultValue={txt("tiktok")} className={inputCls} /></Field>
+        <Field label="واتساب: رابط (https://wa.me/...) أو رقم مع رمز الدولة"><input name="whatsapp" dir="ltr" placeholder="https://wa.me/9705XXXXXXXX" defaultValue={txt("whatsapp")} className={inputCls} /></Field>
+        <Field label="هاتف المتجر"><input name="store_phone" dir="ltr" defaultValue={txt("store_phone")} className={inputCls} /></Field>
+        <p className="text-sm text-muted">الأيقونة اللي بتتركها فاضية ما بتظهر في المتجر.</p>
+        <h2 className="mt-4 font-display text-2xl font-extrabold text-navy">السياسات</h2>
+        <Field label="سياسة الخصوصية"><textarea name="privacy_policy" rows={8} defaultValue={txt("privacy_policy")} className={inputCls} /></Field>
+        <Field label="سياسة الإرجاع والاستبدال"><textarea name="refund_policy" rows={8} defaultValue={txt("refund_policy")} className={inputCls} /></Field>
       </ActionForm>
     </Card>
   );
 }
 export default function SettingsPage() {
-  return <div className="flex flex-col gap-6"><h1 className="font-display text-4xl font-extrabold text-navy">الإعدادات</h1><Suspense fallback={<p>...</p>}><Content /></Suspense></div>;
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display text-4xl font-extrabold text-navy">إعدادات المتجر</h1>
+      <SettingsTabs current="/admin/settings" />
+      <Suspense fallback={<p>...</p>}><Content /></Suspense>
+    </div>
+  );
 }

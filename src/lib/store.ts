@@ -1,9 +1,11 @@
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { getLiveOffers, type LiveOffer } from "@/lib/settings";
 import type { Category, ProductDetail, StoreProduct } from "@/lib/catalog";
 
 type ListRow = {
   id: string;
+  category_id: string | null;
   slug: string;
   name_ar: string;
   name_en: string | null;
@@ -18,10 +20,41 @@ type ListRow = {
 };
 
 const LIST_SELECT =
-  "id, slug, name_ar, name_en, is_new, brand, created_at, product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, sort)";
+  "id, category_id, slug, name_ar, name_en, is_new, brand, created_at, product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, sort)";
 
-function toCard(p: ListRow): StoreProduct {
-  const variants = p.product_variants.filter((v) => v.active);
+/** Best live offer percent for a product (mirrors the database function offer_percent). */
+function pct(offers: LiveOffer[], productId: string, categoryId: string | null, parentId: string | null = null): number {
+  let best = 0;
+  for (const o of offers) {
+    const hit = o.scope === "all" || (o.scope === "category" && !!o.categoryId && (o.categoryId === categoryId || o.categoryId === parentId)) || (o.scope === "products" && o.productIds.includes(productId));
+    if (hit && o.percent > best) best = o.percent;
+  }
+  return best;
+}
+/** Effective sale price for one variant: the lower of its own sale price and the offer price. */
+const withOffer = (price: number, sale: number | null, p: number): number | null => {
+  if (p <= 0) return sale;
+  const off = Math.round(price * (1 - p / 100) * 100) / 100;
+  return sale === null ? off : Math.min(sale, off);
+};
+
+async function parents(ids: (string | null)[]): Promise<Map<string, string | null>> {
+  const db = createPublicClient();
+  const set = [...new Set(ids.filter((x): x is string => !!x))];
+  const m = new Map<string, string | null>();
+  if (!db || !set.length) return m;
+  const { data } = await db.from("categories").select("id, parent_id").in("id", set);
+  (data ?? []).forEach((c) => m.set(c.id, c.parent_id));
+  return m;
+}
+
+async function cards(rows: ListRow[]): Promise<StoreProduct[]> {
+  const [offers, par] = await Promise.all([getLiveOffers(), parents(rows.map((r) => r.category_id))]);
+  return rows.map((r) => toCard(r, pct(offers, r.id, r.category_id, r.category_id ? par.get(r.category_id) ?? null : null)));
+}
+
+function toCard(p: ListRow, offerPct = 0): StoreProduct {
+  const variants = p.product_variants.filter((v) => v.active).map((v) => ({ ...v, sale_price: withOffer(Number(v.price), v.sale_price === null ? null : Number(v.sale_price), offerPct) }));
   const prices = variants.map((v) => Number(v.sale_price ?? v.price));
   const original = variants.map((v) => Number(v.price));
   const price = prices.length ? Math.min(...prices) : null;
@@ -64,7 +97,7 @@ export async function getLatestProducts(limit = 4): Promise<StoreProduct[]> {
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error || !data) return [];
-  return (data as unknown as ListRow[]).map(toCard);
+  return await cards(data as unknown as ListRow[]);
 }
 
 export async function getCategory(slug: string): Promise<Category | null> {
@@ -92,7 +125,7 @@ export async function getCategoryProducts(categoryId: string): Promise<StoreProd
     .eq("status", "published")
     .eq("category_id", categoryId)
     .order("created_at", { ascending: false });
-  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+  return await cards((data ?? []) as unknown as ListRow[]);
 }
 
 export async function getProduct(slug: string): Promise<ProductDetail | null> {
@@ -130,6 +163,8 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
     }[];
     product_images: { url: string; color: string | null; sort: number }[];
   };
+  const [offers, par] = await Promise.all([getLiveOffers(), parents([row.categories?.id ?? null])]);
+  const op = pct(offers, row.id, row.categories?.id ?? null, row.categories ? par.get(row.categories.id) ?? null : null);
   return {
     id: row.id,
     slug: row.slug,
@@ -152,7 +187,7 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
         color: v.color,
         colorHex: v.color_hex,
         price: Number(v.price),
-        salePrice: v.sale_price === null ? null : Number(v.sale_price),
+        salePrice: withOffer(Number(v.price), v.sale_price === null ? null : Number(v.sale_price), op),
         stock: v.stock,
       })),
   };
@@ -166,7 +201,7 @@ export async function getRelatedProducts(categoryId: string | null, excludeId: s
   let q = db.from("products").select(LIST_SELECT).eq("status", "published").neq("id", excludeId).limit(4);
   if (categoryId) q = q.eq("category_id", categoryId);
   const { data } = await q;
-  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+  return await cards((data ?? []) as unknown as ListRow[]);
 }
 
 
@@ -180,7 +215,7 @@ export async function getAllProducts(): Promise<StoreProduct[]> {
     .select(LIST_SELECT)
     .eq("status", "published")
     .order("created_at", { ascending: false });
-  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+  return await cards((data ?? []) as unknown as ListRow[]);
 }
 
 export async function searchProducts(term: string): Promise<StoreProduct[]> {
@@ -196,7 +231,7 @@ export async function searchProducts(term: string): Promise<StoreProduct[]> {
     .eq("status", "published")
     .or(`name_ar.ilike.%${safe}%,name_en.ilike.%${safe}%,brand.ilike.%${safe}%`)
     .limit(40);
-  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+  return await cards((data ?? []) as unknown as ListRow[]);
 }
 
 export async function getProductsByIds(ids: string[]): Promise<StoreProduct[]> {
@@ -205,7 +240,7 @@ export async function getProductsByIds(ids: string[]): Promise<StoreProduct[]> {
   const db = createPublicClient();
   if (!db || !ids.length) return [];
   const { data } = await db.from("products").select(LIST_SELECT).eq("status", "published").in("id", ids.slice(0, 100));
-  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+  return await cards((data ?? []) as unknown as ListRow[]);
 }
 
 
@@ -218,5 +253,5 @@ export async function getComplementaryProducts(categoryId: string | null, exclud
   let q = db.from("products").select(LIST_SELECT).eq("status", "published").neq("id", excludeId).limit(4);
   if (categoryId) q = q.neq("category_id", categoryId);
   const { data } = await q;
-  return ((data ?? []) as unknown as ListRow[]).map(toCard);
+  return await cards((data ?? []) as unknown as ListRow[]);
 }

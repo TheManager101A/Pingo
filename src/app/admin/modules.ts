@@ -18,6 +18,11 @@ async function guard(roles: Role[]) {
 }
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const num = (fd: FormData, k: string) => Number(str(fd, k));
+/** Free-text number box: empty means 0; accepts Arabic-Indic digits and a decimal comma. NaN when invalid. */
+const amount = (fd: FormData, k: string) => {
+  const t = str(fd, k).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(",", ".");
+  return t === "" ? 0 : Number(t);
+};
 function fail(e: { message?: string } | null | undefined, map: Record<string, string> = {}): FS {
   const m = e?.message ?? "";
   const hit = Object.keys(map).find((k) => m.includes(k));
@@ -253,13 +258,17 @@ export async function updateSupplier(_p: FS, fd: FormData): Promise<FS> {
 export async function saveSettings(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
   const db = await createServerSupabase();
+  const link = (k: string) => {
+    const v = str(fd, k);
+    return v === "" || /^https:\/\//i.test(v) ? v : null;
+  };
+  const fb = link("facebook"), ig = link("instagram"), tt = link("tiktok");
+  if (fb === null || ig === null || tt === null) return { error: "روابط التواصل لازم تبدأ بـ https://" };
+  const wa = str(fd, "whatsapp");
+  if (wa && !/^https:\/\//i.test(wa) && !/^[0-9+ ()-]{7,20}$/.test(wa)) return { error: "واتساب: اكتب رابط https:// أو رقم مع رمز الدولة" };
   const rows = [
-    { key: "delivery_fee", value: Math.max(0, num(fd, "delivery_fee") || 0) },
-    { key: "free_delivery_over", value: Math.max(0, num(fd, "free_delivery_over") || 0) },
-    { key: "qty_discount_min", value: Math.max(0, Math.floor(num(fd, "qty_discount_min") || 0)) },
-    { key: "qty_discount_percent", value: Math.min(90, Math.max(0, num(fd, "qty_discount_percent") || 0)) },
-    { key: "offer_ends", value: localToISO(str(fd, "offer_ends")) ?? "" },
-    { key: "whatsapp", value: str(fd, "whatsapp") },
+    { key: "facebook", value: fb }, { key: "instagram", value: ig }, { key: "tiktok", value: tt },
+    { key: "whatsapp", value: wa },
     { key: "store_phone", value: str(fd, "store_phone") },
     { key: "privacy_policy", value: String(fd.get("privacy_policy") ?? "") },
     { key: "refund_policy", value: String(fd.get("refund_policy") ?? "") },
@@ -268,6 +277,86 @@ export async function saveSettings(_p: FS, fd: FormData): Promise<FS> {
   if (error) return fail(error);
   revalidatePath("/", "layout");
   return { ok: "تم حفظ الإعدادات" };
+}
+
+export async function saveDelivery(_p: FS, fd: FormData): Promise<FS> {
+  await guard(["owner"]);
+  const db = await createServerSupabase();
+  const { data: zones } = await db.from("delivery_zones").select("id, key");
+  for (const z of zones ?? []) {
+    const fee = amount(fd, `fee_${z.key}`);
+    if (!Number.isFinite(fee) || fee < 0) return { error: "رسوم التوصيل لازم تكون رقم صحيح" };
+    const { error } = await db.from("delivery_zones").update({ fee, active: str(fd, `active_${z.key}`) === "on" }).eq("id", z.id);
+    if (error) return fail(error);
+  }
+  const free = amount(fd, "free_delivery_over");
+  if (!Number.isFinite(free) || free < 0) return { error: "حد التوصيل المجاني لازم يكون رقم صحيح" };
+  const { error } = await db.from("settings").upsert([{ key: "free_delivery_over", value: free }]);
+  if (error) return fail(error);
+  revalidatePath("/", "layout");
+  return { ok: "تم حفظ رسوم التوصيل" };
+}
+
+export async function saveQtyDiscount(_p: FS, fd: FormData): Promise<FS> {
+  await guard(["owner"]);
+  const db = await createServerSupabase();
+  const min = amount(fd, "qty_discount_min"), pct = amount(fd, "qty_discount_percent");
+  if (!Number.isFinite(min) || !Number.isFinite(pct) || min < 0 || pct < 0 || pct > 90) return { error: "اكتب أرقام صحيحة (النسبة من 0 إلى 90)" };
+  const ends = str(fd, "offer_ends");
+  const iso = localToISO(ends);
+  if (ends && !iso) return { error: "تاريخ الانتهاء غير صحيح" };
+  const { error } = await db.from("settings").upsert([
+    { key: "qty_discount_min", value: Math.floor(min) }, { key: "qty_discount_percent", value: pct }, { key: "offer_ends", value: iso ?? "" },
+  ]);
+  if (error) return fail(error);
+  revalidatePath("/", "layout");
+  return { ok: "تم حفظ خصم الكمية" };
+}
+
+export async function saveOffer(_p: FS, fd: FormData): Promise<FS> {
+  await guard(["owner"]);
+  const db = await createServerSupabase();
+  const id = str(fd, "id");
+  const name = str(fd, "name");
+  const percent = amount(fd, "percent");
+  const scope = str(fd, "scope");
+  if (name.length < 2) return { error: "اكتب اسم العرض" };
+  if (!Number.isFinite(percent) || percent <= 0 || percent > 90) return { error: "نسبة الخصم لازم تكون من 1 إلى 90" };
+  if (!["all", "category", "products"].includes(scope)) return { error: "اختر على شو بينطبق العرض" };
+  const category = str(fd, "category_id");
+  const productIds = fd.getAll("product_ids").map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (scope === "category" && !category) return { error: "اختر القسم" };
+  if (scope === "products" && !productIds.length) return { error: "اختر منتج واحد على الأقل" };
+  const starts = localToISO(str(fd, "starts_at")), ends = localToISO(str(fd, "ends_at"));
+  if (str(fd, "starts_at") && !starts) return { error: "تاريخ البداية غير صحيح" };
+  if (str(fd, "ends_at") && !ends) return { error: "تاريخ النهاية غير صحيح" };
+  if (starts && ends && ends <= starts) return { error: "تاريخ النهاية لازم يكون بعد البداية" };
+  const row = { name, percent, scope, category_id: scope === "category" ? category : null, starts_at: starts, ends_at: ends, active: str(fd, "active") === "on" };
+  let offerId = id;
+  if (id) {
+    const { error } = await db.from("offers").update(row).eq("id", id);
+    if (error) return fail(error);
+  } else {
+    const { data, error } = await db.from("offers").insert(row).select("id").single();
+    if (error || !data) return fail(error);
+    offerId = data.id;
+  }
+  await db.from("offer_products").delete().eq("offer_id", offerId);
+  if (scope === "products") {
+    const { error } = await db.from("offer_products").insert(productIds.map((product_id) => ({ offer_id: offerId, product_id })));
+    if (error) return fail(error);
+  }
+  revalidatePath("/admin/offers");
+  revalidatePath("/", "layout");
+  return { ok: id ? "تم حفظ العرض" : "تم إنشاء العرض. إذا بدك بانر للعرض، ارفع صورته من «حملات الصفحة الرئيسية»." };
+}
+
+export async function deleteOffer(fd: FormData) {
+  await guard(["owner"]);
+  const db = await createServerSupabase();
+  await db.from("offers").delete().eq("id", str(fd, "id"));
+  revalidatePath("/admin/offers");
+  revalidatePath("/", "layout");
 }
 export async function saveCategory(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);

@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import type { Zone } from "@/lib/settings";
 import { placeOrder, type CheckoutState } from "@/app/checkout/actions";
 import { useT } from "@/lib/i18n";
 import { Hanger } from "./brand";
@@ -12,9 +13,10 @@ const money = (v: number) => `₪ ${new Intl.NumberFormat("en-US", { maximumFrac
 const field =
   "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none transition focus:border-brand";
 
-export function CheckoutForm({ deliveryFee: baseFee = 0, offers }: { deliveryFee?: number; offers?: { freeOver: number; qtyMin: number; qtyPercent: number } }) {
+export function CheckoutForm({ deliveryFee: baseFee = 0, offers, zones = [] }: { deliveryFee?: number; zones?: Zone[]; offers?: { freeOver: number; qtyMin: number; qtyPercent: number } }) {
   const { items, subtotal, count } = useCart();
   const t = useT();
+  const [zoneKey, setZoneKey] = useState<string>("");
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
 
   if (!items.length) {
@@ -30,7 +32,8 @@ export function CheckoutForm({ deliveryFee: baseFee = 0, offers }: { deliveryFee
   const o = offers ?? { freeOver: 0, qtyMin: 0, qtyPercent: 0 };
   const discount = o.qtyMin > 0 && o.qtyPercent > 0 && count >= o.qtyMin ? Math.round(subtotal * Math.min(o.qtyPercent, 90)) / 100 : 0;
   const freeShip = o.freeOver > 0 && subtotal - discount >= o.freeOver;
-  const deliveryFee = freeShip ? 0 : baseFee;
+  const zone = zones.find((z) => z.key === (zoneKey || zones[0]?.key));
+  const deliveryFee = freeShip ? 0 : zone ? zone.fee : baseFee;
   const v = state.values ?? {};
   return (
     <form action={action} className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
@@ -44,6 +47,20 @@ export function CheckoutForm({ deliveryFee: baseFee = 0, offers }: { deliveryFee
         <label className="flex flex-col gap-1.5 font-bold">{t("رقم الهاتف", "Phone number")}
           <input name="phone" required type="tel" inputMode="tel" dir="ltr" autoComplete="tel" placeholder="05XXXXXXXX" defaultValue={v.phone} className={`${field} text-end`} />
         </label>
+        {zones.length > 0 && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 font-bold">{t("منطقة التوصيل", "Delivery area")}</legend>
+            {zones.map((z, k) => (
+              <label key={z.key} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-line bg-white px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-mist">
+                <span className="flex items-center gap-3">
+                  <input type="radio" name="zone" value={z.key} required checked={(zoneKey || zones[0].key) === z.key} onChange={() => setZoneKey(z.key)} defaultChecked={k === 0} className="h-5 w-5 accent-[#2A7AAB]" />
+                  <span className="font-bold">{t(z.name, z.nameEn ?? z.name)}</span>
+                </span>
+                <span className="text-muted">{z.fee > 0 ? money(z.fee) : t("مجاني", "Free")}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <label className="flex flex-col gap-1.5 font-bold">{t("المدينة", "City")}
           <input name="city" required maxLength={60} autoComplete="address-level2" defaultValue={v.city} className={field} />
         </label>

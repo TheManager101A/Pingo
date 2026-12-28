@@ -10,6 +10,7 @@ const MESSAGES: Record<string, string> = {
   invalid_phone: "رقم الهاتف غير صحيح",
   invalid_city: "اكتب اسم المدينة",
   invalid_address: "اكتب عنوان التوصيل",
+  invalid_zone: "اختر منطقة التوصيل",
   invalid_items: "السلة فاضية",
   invalid_qty: "الكمية غير صحيحة",
   variant_unavailable: "أحد المنتجات لم يعد متوفراً، حدّث السلة",
@@ -22,6 +23,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     city: String(formData.get("city") ?? ""),
     address: String(formData.get("address") ?? ""),
     note: String(formData.get("note") ?? ""),
+    zone: String(formData.get("zone") ?? ""),
   };
 
   let items: { variant_id: string; qty: number }[] = [];
@@ -42,6 +44,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     p_address: values.address,
     p_note: values.note,
     p_items: items,
+    p_zone: values.zone || null,
   });
 
   if (error || !data?.[0]) {
